@@ -15,7 +15,7 @@ import ErrorBoundary from '@/components/core/ErrorBoundary';
 import HandheldShell from '@/components/handheld/HandheldShell';
 import DesktopShell from '@/components/desktop/DesktopShell';
 import AppSplash from '@/components/core/AppSplash';
-import { retireOpening, takesOwnDoor } from '@/components/core/openingCard';
+import { isFrontDoor, retireOpening, takesOwnDoor } from '@/components/core/openingCard';
 import ConsoleLoading from '@/components/core/ConsoleLoading';
 import PageTurn from '@/components/core/PageTurn';
 import SurfaceLoader from '@/components/core/SurfaceLoader';
@@ -435,8 +435,10 @@ const AuthenticatedApp = () => {
 
 // Splash first (Colony plate + two paths), then the welcome card over the chosen surface.
 //
-// A promoted link is the exception: /vote carries its own door, so the opening is retired
-// before it is drawn and the ballot answers the address directly.
+// The plate is the front door, so it is drawn there and nowhere else. A cold arrival on
+// any other address — a shared record, a code, an invitation, an issue — is a surface
+// somebody asked for by name, and it answers for itself: the opening is retired before it
+// is drawn. takesOwnDoor() remains the guard for the doors that must never be covered.
 function BootSequence() {
   const location = useLocation();
   const arrivalKey = useRef(location.key);
@@ -454,7 +456,9 @@ function BootSequence() {
   }, [navigated]);
 
   const [skipped] = useState(() => {
-    if (!takesOwnDoor()) return false;
+    // Only the title screen stands at the plate, and only when the address is not one
+    // that carries its own door.
+    if (isFrontDoor() && !takesOwnDoor()) return false;
     retireOpening();
     return true;
   });

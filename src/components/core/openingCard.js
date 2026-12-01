@@ -38,14 +38,35 @@ const DIRECT_ENTRY = [
   /^\/patronage$/i,
   /^\/media-kit(\/.*)?$/i,
   /^\/magazine\/[^/]+$/i,
-  /^\/Top100Women2025$/i,
+  /^\/Top100Women2025(\/.*)?$/i,
   /^\/Top100AerospaceAviation202[12]$/i,
-  /^\/archive\/(68a4e3ee564cf684ff502a06|6a6b70136ccb7c358f77dd7f|6a6b7954c924445e2599968d)$/i,
+  /^\/archive\/[^/]+$/i,
   /^\/volume-(one|two)-top100$/i,
   // The archive index is a reading surface, not a door into the house: someone who
   // follows it was sent to read the record, and the plate over it handed them the menu
   // instead, so the page behind it was never seen.
   /^\/archivelanding$/i,
+
+  // The nomination surface the house promotes, and the record it produces.
+  /^\/selection-committee(\/.*)?$/i,
+  /^\/profiles\/[^/]+$/i,
+  /^\/honoree\/[^/]+\/[^/]+$/i,
+  /^\/women-2025$/i,
+  /^\/editions\/[^/]+$/i,
+  /^\/viralpost2022\/featured\/[^/]+$/i,
+
+  // Codes and consent links handed to somebody outside the house: a shared list, a
+  // press kit, a party invitation, a session join code, a meeting invitation, a
+  // referral's double opt-in, a scanned card, and an AI client's sign-in approval.
+  // Every one of these is opened by a person who has no menu to go back to.
+  /^\/top100-list\/[^/]+$/i,
+  /^\/press-kit\/[^/]+$/i,
+  /^\/launch-party\/[^/]+$/i,
+  /^\/session-portal\/join\/[^/]+$/i,
+  /^\/meetups\/[^/]+$/i,
+  /^\/referral\/respond$/i,
+  /^\/card\/[^/]+$/i,
+  /^\/oauth\/consent$/i,
 ];
 
 function currentPath() {
@@ -72,6 +93,19 @@ function isRoomLink(path) {
 export function takesOwnDoor() {
   const path = currentPath();
   return DIRECT_ENTRY.some((pattern) => pattern.test(path)) || isRoomLink(path);
+}
+
+// The plate belongs to the front door.
+//
+// It is the house's threshold, and a threshold is only worth standing at when someone
+// is choosing which way in. The title screen at / is exactly that: a menu asking the
+// question. Every other address is one a reader asked for by name — a shared record, a
+// code, an invitation, a page of the publication — and standing the plate over it
+// answered a question they had not asked, with a menu where their page should be. So
+// the plate is drawn at / and nowhere else, and the list above stands as the guard for
+// the doors that must never be covered even if the plate is ever widened again.
+export function isFrontDoor() {
+  return currentPath() === '/';
 }
 
 // The plate is spent: this visitor did not come in through it, so it must not appear
