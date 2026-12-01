@@ -42,6 +42,10 @@ const DIRECT_ENTRY = [
   /^\/Top100AerospaceAviation202[12]$/i,
   /^\/archive\/(68a4e3ee564cf684ff502a06|6a6b70136ccb7c358f77dd7f|6a6b7954c924445e2599968d)$/i,
   /^\/volume-(one|two)-top100$/i,
+  // The archive index is a reading surface, not a door into the house: someone who
+  // follows it was sent to read the record, and the plate over it handed them the menu
+  // instead, so the page behind it was never seen.
+  /^\/archivelanding$/i,
 ];
 
 function currentPath() {
