@@ -8,6 +8,7 @@ import ArchiveVolumeSwitcher from '@/components/archive/ArchiveVolumeSwitcher';
 import ArchiveContinueNav from '@/components/archive/ArchiveContinueNav';
 import NominateCTA from '@/components/archive/NominateCTA';
 import { ARCHIVE_VOLUMES, getArchiveAppearance } from '@/components/archive/archiveVolumes';
+import { mergedIntoId } from '@/lib/nomineeMerge';
 
 const navy = '#1e3a5a';
 const gold = '#c9a87c';
@@ -32,8 +33,18 @@ export default function SeasonArchive({ archiveSeasonId }) {
       if (!active) return;
       setSeason(s?.[0] || null);
       const volLabel = ARCHIVE_VOLUMES.find((v) => v.seasonId === seasonId)?.volume;
+      const qualifies = (n) => n.season_id === seasonId || getArchiveAppearance(n, seasonId);
       const list = all
-        .filter((n) => n.season_id === seasonId || getArchiveAppearance(n, seasonId))
+        // A row folded into a master is history, not a second listing: it is read
+        // through the master it was merged into. It only stands in for itself when
+        // the master carries no appearance in this volume.
+        .filter((n) => {
+          const masterId = mergedIntoId(n);
+          if (!masterId) return true;
+          const master = all.find((m) => m.id === masterId);
+          return !(master && qualifies(master));
+        })
+        .filter(qualifies)
         .map((n) => {
           const app = getArchiveAppearance(n, seasonId);
           // A volume's positions live on the record as finalized ranks. Where a volume

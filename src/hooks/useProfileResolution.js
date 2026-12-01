@@ -35,11 +35,19 @@ export function useProfileResolution(targetId, targetEmail) {
             // However, targetId could represent a Nominee ID, Startup ID, etc.
             // Let's first carefully determine the actual email associated with whoever we are looking up.
 
+            // A public slug is the address the archive plates print, so it has to land on
+            // the same record its canonical id does. Resolve it before the id lookups run.
+            let lookupId = targetId;
+            if (targetId && !/^[0-9a-f]{24}$/i.test(targetId)) {
+                const bySlug = await base44.entities.Nominee.filter({ public_slug: targetId }).catch(() => []);
+                if (bySlug.length) lookupId = bySlug[0].id;
+            }
+
             // Try finding by targetId across possible entities if email isn't provided directly
-            if (!resolvedUserEmail && targetId) {
+            if (!resolvedUserEmail && lookupId) {
                 // 1. Check User
                 try {
-                    const userCheck = await base44.entities.User.filter({ id: targetId });
+                    const userCheck = await base44.entities.User.filter({ id: lookupId });
                     if (userCheck.length > 0) {
                         resolvedUserEmail = userCheck[0].email;
                         result.user = userCheck[0];
@@ -51,7 +59,7 @@ export function useProfileResolution(targetId, targetEmail) {
                 // 2. Check Nominee
                 if (!resolvedUserEmail) {
                     try {
-                        const nomineeCheck = await base44.entities.Nominee.filter({ id: targetId });
+                        const nomineeCheck = await base44.entities.Nominee.filter({ id: lookupId });
                         if (nomineeCheck.length > 0) {
                             const canonicalNominee = await resolveCanonicalNominee(nomineeCheck[0]);
                             resolvedUserEmail = canonicalNominee.nominee_email;
@@ -78,7 +86,7 @@ export function useProfileResolution(targetId, targetEmail) {
                 // 3. Check Startup
                 if (!resolvedUserEmail) {
                     try {
-                        const startupCheck = await base44.entities.StartupProfile.filter({ id: targetId });
+                        const startupCheck = await base44.entities.StartupProfile.filter({ id: lookupId });
                         if (startupCheck.length > 0) {
                             resolvedUserEmail = startupCheck[0].founder_email;
                             result.startup = startupCheck[0];

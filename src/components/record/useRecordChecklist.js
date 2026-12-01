@@ -7,6 +7,16 @@ import { buildRecordSurfaces, recordOverall } from './recordChecklist';
 
 const EMPTY = { nominee: null, settings: null, card: null, counts: {} };
 
+// The dossier lines that are stored on the honoree record itself rather than the
+// account. `field` is filed as `industry`: `discipline` is the governed eight-value
+// enum that steers the accent, and a typed value must never land in it.
+const RECORD_FIELDS = {
+  company: 'company',
+  industry: 'industry',
+  country: 'country',
+  linkedin_profile_url: 'linkedin_profile_url',
+};
+
 // What the data room holds, counted by the audience each document was filed for.
 const room_by_audience = (rows) =>
   (rows || []).reduce((acc, row) => {
@@ -76,6 +86,19 @@ export default function useRecordChecklist() {
   // One line of the dossier. The account carries the words, and the two the public
   // record reads are mirrored onto it so both surfaces say the same thing.
   const saveDossier = useCallback(async (field, value) => {
+    // A line the record itself holds is written to the honoree record, so the public
+    // profile, the archive plates and the ballot all read the Fellow's own words.
+    const recordKey = RECORD_FIELDS[field];
+    if (recordKey) {
+      const target = record.nominee;
+      if (!target?.id) throw new Error('No record to write to.');
+      await base44.entities.Nominee.update(target.id, { [recordKey]: value });
+      setRecord((current) => ({
+        ...current,
+        nominee: { ...(current.nominee || {}), [recordKey]: value },
+      }));
+      return;
+    }
     await base44.auth.updateMe({ [field]: value });
     setRecord((current) => ({ ...current, account: { ...(current.account || {}), [field]: value } }));
     if (field === 'bio' || field === 'six_word_story') {

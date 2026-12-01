@@ -2,14 +2,21 @@ import InlineDossierField from './InlineDossierField';
 
 const countWords = (text) => String(text || '').trim().split(/\s+/).filter(Boolean).length;
 
-// The four lines the Fellow says about themselves. Each is edited in place and
-// written to the account; the story and the bio are mirrored onto the record so
-// the public profile reads the same words.
+// The lines the Fellow says about themselves. Each is edited in place. The first
+// four are written to the account, with the story and the bio mirrored onto the
+// record; the last four live on the record itself, so the public profile, the
+// archive plates and the ballot all read one copy.
 export default function DossierFields({ user, nominee, settings, onSave }) {
   const oneWord = user?.one_word || nominee?.one_word || '';
   const sixWord = settings?.six_word_story || user?.six_word_story || nominee?.six_word_story || '';
   const pitch = user?.headline || nominee?.title || nominee?.professional_role || '';
   const bio = user?.bio || nominee?.bio_extended || nominee?.bio || nominee?.description || '';
+  // The record's own lines. These are stored on the honoree record rather than the
+  // account, so the public profile, the archive plates and the ballot read one copy.
+  const company = nominee?.company || nominee?.organization || '';
+  const field = nominee?.industry || '';
+  const country = nominee?.country || '';
+  const linkedin = nominee?.linkedin_profile_url || user?.linkedin_url || '';
 
   return (
     <div>
@@ -58,6 +65,48 @@ export default function DossierFields({ user, nominee, settings, onSave }) {
         maxLength={1200}
         placeholder="What you work on, what you have shipped, and what you are chasing next."
         onSave={(next) => onSave('bio', next)}
+      />
+
+      <InlineDossierField
+        label="Organisation"
+        value={company}
+        placeholder="Moonbase Alliance"
+        maxLength={120}
+        hint="Where the work is being done now."
+        onSave={(next) => onSave('company', next)}
+      />
+
+      <InlineDossierField
+        label="Field"
+        value={field}
+        placeholder="Astrobiology, space systems"
+        maxLength={80}
+        hint="The specialisation your record is filed under."
+        onSave={(next) => onSave('industry', next)}
+      />
+
+      <InlineDossierField
+        label="Based in"
+        value={country}
+        placeholder="Slovakia"
+        maxLength={80}
+        hint="The country the record is placed in."
+        onSave={(next) => onSave('country', next)}
+      />
+
+      <InlineDossierField
+        label="LinkedIn"
+        value={linkedin}
+        placeholder="https://www.linkedin.com/in/…"
+        maxLength={240}
+        hint="The profile the record is verified against."
+        validate={(next) => {
+          if (!next) return null;
+          return /^https?:\/\/[^\s]+\.[^\s]+$/i.test(next)
+            ? null
+            : 'A full address, starting with https://';
+        }}
+        onSave={(next) => onSave('linkedin_profile_url', next)}
       />
     </div>
   );
