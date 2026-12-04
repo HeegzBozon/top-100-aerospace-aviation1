@@ -6,6 +6,7 @@ import { useProfileResolution } from '@/hooks/useProfileResolution';
 import { Trophy, ArrowUpRight, BookMarked, BookOpen, Download } from 'lucide-react';
 
 import NomineeClaimPanel from '@/components/claim/NomineeClaimPanel';
+import OwnerRecordBand from '@/components/profile/OwnerRecordBand';
 import ProfileNeighborsRail from '@/components/profile/ProfileNeighborsRail';
 import useProfileSeo from '@/components/profile/useProfileSeo';
 import { useMyTop100 } from '@/components/fellow-home/useMyTop100';
@@ -320,9 +321,13 @@ export default function ProfileView({ userId: propUserId = null }) {
                         </div>
                     )}
 
+                    {/* The owner's door, seated in the same frame: a shared link is
+                        how most Fellows first see their own record, and the chrome's
+                        Edit menu is easy to never find. */}
+                    {isOwner && profiles.nominee ? <OwnerRecordBand /> : null}
+
                     {/* Who may take this record, seated in the book's own frame rather
-                        than floating over the page being read. The owner needs no band:
-                        their way back into the editor is the machine's own Edit menu. */}
+                        than floating over the page being read. */}
                     {profiles.nominee && !isOwner ? (
                         <div id="record-claim">
                             <NomineeClaimPanel
