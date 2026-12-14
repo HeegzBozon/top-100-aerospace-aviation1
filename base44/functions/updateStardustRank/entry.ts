@@ -1,4 +1,3 @@
-
 import { createClient } from 'npm:@base44/sdk@0.1.0';
 
 /**
@@ -82,7 +81,18 @@ Deno.serve(async (req) => {
         const token = authHeader.split(' ')[1];
         base44.auth.setToken(token);
 
-        const { user_email, stardust_points } = await req.json();
+        const caller = await base44.auth.me().catch(() => null);
+        if (!caller) {
+            return new Response('Unauthorized', { status: 401, headers: corsHeaders });
+        }
+        if (caller.role !== 'admin') {
+            return new Response('Forbidden', { status: 403, headers: corsHeaders });
+        }
+
+        const { user_email } = await req.json();
+        // The points are read from the stored record, never from the request.
+        const storedUsers = await base44.asServiceRole.entities.User.filter({ email: user_email });
+        const stardust_points = storedUsers[0]?.stardust_points || 0;
         
         if (!user_email || stardust_points === undefined) {
             return new Response(JSON.stringify({ 

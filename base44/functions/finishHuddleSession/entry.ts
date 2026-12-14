@@ -47,11 +47,15 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Award Stardust for completing the huddle
+    // Award Stardust for completing the huddle. The multiplier counts distinct objectives
+    // and is capped, so one request can never mint an unbounded balance.
+    const distinctObjectives = new Set(
+      completedObjectives.filter(o => o && o.id).map(o => o.id)
+    ).size;
     const stardustResult = await grantStardust(base44.asServiceRole, {
       user_email: user.email,
       action_type: 'huddle_completed',
-      multiplier: completedObjectives.length
+      multiplier: Math.min(distinctObjectives, 10)
     });
 
     return new Response(JSON.stringify({

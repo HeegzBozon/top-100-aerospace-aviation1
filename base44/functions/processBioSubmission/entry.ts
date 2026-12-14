@@ -2,6 +2,14 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
 const ADMIN_EMAIL = 'matthew@top100aero.space';
 
+// Submission text is written by a member, so it is escaped before it is mailed.
+const escapeHtml = (value) => String(value ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -61,19 +69,19 @@ Write the biography now. No preamble, no quotes around it, just the bio text.`;
     // Notify admin
     await base44.asServiceRole.integrations.Core.SendEmail({
       to: ADMIN_EMAIL,
-      subject: `📝 New Bio Submission — ${submission.user_name}`,
+      subject: `📝 New Bio Submission — ${escapeHtml(submission.user_name)}`,
       body: `<div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto">
         <div style="background:#1e3a5a;padding:24px;border-radius:12px 12px 0 0">
           <h2 style="color:#c9a87c;margin:0;font-size:18px">New Bio Submission</h2>
           <p style="color:#ffffff99;margin:4px 0 0;font-size:13px">StoryBuilder submission received</p>
         </div>
         <div style="padding:24px;background:#fff;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 12px 12px">
-          <p style="margin:0 0 8px"><strong>Name:</strong> ${submission.user_name}</p>
-          <p style="margin:0 0 8px"><strong>Email:</strong> ${submission.user_email}</p>
+          <p style="margin:0 0 8px"><strong>Name:</strong> ${escapeHtml(submission.user_name)}</p>
+          <p style="margin:0 0 8px"><strong>Email:</strong> ${escapeHtml(submission.user_email)}</p>
           <p style="margin:0 0 16px"><strong>Status:</strong> AI bio generated — ready for review</p>
           <div style="background:#f8fafc;padding:16px;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:16px">
             <p style="margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#94a3b8;font-weight:700">Generated Bio</p>
-            <p style="margin:0;font-size:14px;line-height:1.6;color:#334155">${generatedBio}</p>
+            <p style="margin:0;font-size:14px;line-height:1.6;color:#334155">${escapeHtml(generatedBio)}</p>
           </div>
           <p style="color:#94a3b8;font-size:12px;margin:0">Review and approve in Admin → Bio Submissions</p>
         </div>

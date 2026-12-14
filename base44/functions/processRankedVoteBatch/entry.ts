@@ -16,6 +16,21 @@ Deno.serve(async (req) => {
         
         base44.auth.setToken(authHeader.split(' ')[1]);
 
+        // Import tooling: a member must never be able to file ballots for others.
+        const caller = await base44.auth.me().catch(() => null);
+        if (!caller) {
+            return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), {
+                status: 401,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+        if (caller.role !== 'admin') {
+            return new Response(JSON.stringify({ success: false, error: 'Forbidden: admin only' }), {
+                status: 403,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
         const { ranked_votes, importJobId } = await req.json();
         
         let processed = 0;

@@ -111,6 +111,14 @@ Deno.serve(async (req) => {
         const token = authHeader.split(' ')[1];
         base44.auth.setToken(token);
 
+        const caller = await base44.auth.me().catch(() => null);
+        if (!caller) {
+            return new Response('Unauthorized', { status: 401, headers: corsHeaders });
+        }
+        if (caller.role !== 'admin') {
+            return new Response('Forbidden', { status: 403, headers: corsHeaders });
+        }
+
         const { user_email } = await req.json();
         
         if (!user_email) {

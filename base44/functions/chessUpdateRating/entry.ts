@@ -10,11 +10,23 @@ function calcElo(ratingA, ratingB, result, k = 32) {
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me().catch(() => null);
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
     const { game_id } = await req.json();
     if (!game_id) return Response.json({ error: 'game_id required' }, { status: 400 });
 
     const game = await base44.asServiceRole.entities.ChessGame.get(game_id);
     if (!game) return Response.json({ error: 'Game not found' }, { status: 404 });
+
+    // Only the two players (or an admin) may rate a game, and only once.
+    const isPlayer = user.email === game.player_white_email || user.email === game.player_black_email;
+    if (!isPlayer && user.role !== 'admin') {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
+    if (game.rating_applied) {
+      return Response.json({ skipped: true, reason: 'already rated' });
+    }
 
     const [whiteProfiles, blackProfiles] = await Promise.all([
       base44.asServiceRole.entities.ChessClubProfile.filter({ user_email: game.player_white_email }),
@@ -40,6 +52,8 @@ Deno.serve(async (req) => {
 
     const isDraw = result === 0.5;
     const whiteWon = result === 1;
+
+    await base44.asServiceRole.entities.ChessGame.update(game_id, { rating_applied: true });
 
     await Promise.all([
       base44.asServiceRole.entities.ChessClubProfile.update(whiteProfile.id, {

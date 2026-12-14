@@ -3,6 +3,9 @@ import Stripe from 'npm:stripe@14.0.0';
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY"));
 
+// Redirects are built server-side: a caller can never point a paid flow at another site.
+const APP_ORIGIN = 'https://top100aero.space';
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -12,7 +15,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { job_id, success_url, cancel_url } = await req.json();
+    const { job_id } = await req.json();
 
     if (!job_id) {
       return Response.json({ error: 'job_id is required' }, { status: 400 });
@@ -41,8 +44,8 @@ Deno.serve(async (req) => {
         },
       ],
       mode: 'payment',
-      success_url: success_url || `${req.headers.get('origin')}/TalentExchange?tab=jobs&featured_success=true`,
-      cancel_url: cancel_url || `${req.headers.get('origin')}/TalentExchange?tab=jobs`,
+      success_url: `${APP_ORIGIN}/TalentExchange?tab=jobs&featured_success=true`,
+      cancel_url: `${APP_ORIGIN}/TalentExchange?tab=jobs`,
       metadata: {
         job_id: job_id,
         user_email: user.email,

@@ -12,6 +12,16 @@ Deno.serve(async (req) => {
 
     const { name, email, company, date, time, duration, notes } = await req.json();
 
+    // Throttle: the house calendar is never an invitation relay. One request per member
+    // per ten minutes, five a day, and only a registered member can be invited.
+    const priorRequests = await base44.asServiceRole.entities.PartnershipInquiry.filter({ created_by_id: user.id });
+    const nowMs = Date.now();
+    const countWithin = (ms) => priorRequests.filter(r => r.created_date && nowMs - new Date(r.created_date).getTime() < ms).length;
+    if (countWithin(10 * 60 * 1000) >= 1 || countWithin(24 * 60 * 60 * 1000) >= 5) {
+      return Response.json({ error: 'A meeting request was already filed recently. Please wait before booking again.' }, { status: 429 });
+    }
+    const registeredAttendee = email ? await base44.asServiceRole.entities.User.filter({ email }) : [];
+
     // Get Google Calendar access token
     const accessToken = await base44.asServiceRole.connectors.getAccessToken('googlecalendar');
 
@@ -30,9 +40,7 @@ Deno.serve(async (req) => {
         dateTime: endDateTime.toISOString(),
         timeZone: 'America/New_York'
       },
-      attendees: [
-        { email: email }
-      ],
+      attendees: registeredAttendee.length ? [{ email }] : [],
       conferenceData: {
         createRequest: {
           requestId: `partnership-${Date.now()}`,

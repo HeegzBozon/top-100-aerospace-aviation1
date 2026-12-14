@@ -1,4 +1,3 @@
-
 import { createClientFromRequest } from 'npm:@base44/sdk@0.5.0';
 
 // Helper function to add delays between operations
@@ -18,9 +17,17 @@ const normalizeLinkedInUrl = (url) => {
 Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
   
-  if (!(await base44.auth.isAuthenticated())) {
+  // Admin tooling: this merges and deletes records under the service role.
+  const caller = await base44.auth.me().catch(() => null);
+  if (!caller) {
     return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), {
       status: 401,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+  if (caller.role !== 'admin') {
+    return new Response(JSON.stringify({ success: false, error: 'Forbidden: admin only' }), {
+      status: 403,
       headers: { 'Content-Type': 'application/json' }
     });
   }

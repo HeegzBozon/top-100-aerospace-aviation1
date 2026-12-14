@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
     }
 
     const payload = await req.json();
-    const { return_url, refresh_url } = payload;
+    // Return and refresh addresses are held by the server, never taken from the caller.
 
     // Check if user already has a Stripe Connect account
     const profiles = await base44.entities.Profile.filter({ user_email: user.email });
@@ -57,8 +57,8 @@ Deno.serve(async (req) => {
     // Create account onboarding link
     const accountLink = await stripe.accountLinks.create({
       account: account.id,
-      refresh_url: refresh_url || `${Deno.env.get("V1_APP_URL")}/PayoutSettings`,
-      return_url: return_url || `${Deno.env.get("V1_APP_URL")}/PayoutSettings?onboarded=true`,
+      refresh_url: `${Deno.env.get("V1_APP_URL")}/PayoutSettings`,
+      return_url: `${Deno.env.get("V1_APP_URL")}/PayoutSettings?onboarded=true`,
       type: 'account_onboarding',
     });
 

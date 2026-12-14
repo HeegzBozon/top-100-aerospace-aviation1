@@ -4,9 +4,13 @@ Deno.serve(async (req) => {
     try {
         const base44 = createClientFromRequest(req);
         
-        const user = await base44.auth.me();
+        const user = await base44.auth.me().catch(() => null);
         if (!user) {
             return new Response('Unauthorized', { status: 401 });
+        }
+        // Creates seasons and activates nominees: admin tooling only.
+        if (user.role !== 'admin') {
+            return new Response('Forbidden: admin only', { status: 403 });
         }
 
         // Get or create an active season

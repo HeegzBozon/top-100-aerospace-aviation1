@@ -58,6 +58,11 @@
       "type": "string",
       "default": "10+0"
     },
+    "rating_applied": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the Elo adjustment for this game has already been applied. Makes rating a finished game idempotent, so a repeat call cannot walk a player's rating."
+    },
     "white_time_remaining": {
       "type": "number",
       "description": "Seconds remaining for white"

@@ -50,6 +50,18 @@ Deno.serve(async (req) => {
           continue;
         }
 
+        // A post may only publish to channels its own author owns.
+        if (ch.user_email !== post.user_email) {
+          publishResults.push({
+            channel_id: channelId,
+            platform: ch.platform || 'unknown',
+            status: 'failed',
+            error: 'Channel not owned by this post',
+          });
+          anyFailed = true;
+          continue;
+        }
+
         // LinkedIn always publishes on the app-level connector token, resolved here at
         // publish time. It is never stored on the channel record, which the member can read.
         let liveToken = ch.access_token;

@@ -1,4 +1,3 @@
-
 import { createClientFromRequest } from 'npm:@base44/sdk@0.5.0';
 
 // Enhanced helper function to normalize values for matching
@@ -52,9 +51,17 @@ const calculateNameSimilarity = (name1, name2) => {
 Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
   
-  if (!(await base44.auth.isAuthenticated())) {
+  // Admin tooling: bulk nominee rewrites run under the service role.
+  const caller = await base44.auth.me().catch(() => null);
+  if (!caller) {
     return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), {
       status: 401,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+  if (caller.role !== 'admin') {
+    return new Response(JSON.stringify({ success: false, error: 'Forbidden: admin only' }), {
+      status: 403,
       headers: { 'Content-Type': 'application/json' }
     });
   }

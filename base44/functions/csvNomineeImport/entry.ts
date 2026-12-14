@@ -17,6 +17,16 @@ const HEADER_MAP = {
 Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     const serviceRoleClient = base44.asServiceRole;
+
+    // Admin tooling: this endpoint writes nominee records under the service role.
+    const caller = await base44.auth.me().catch(() => null);
+    if (!caller) {
+        return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401 });
+    }
+    if (caller.role !== 'admin') {
+        return new Response(JSON.stringify({ success: false, error: 'Forbidden: admin only' }), { status: 403 });
+    }
+
     const { csv_content, season_id } = await req.json();
 
     if (!csv_content || !season_id) {

@@ -4,9 +4,13 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
 
     try {
-        const user = await base44.auth.me();
+        const user = await base44.auth.me().catch(() => null);
         if (!user) {
             return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401 });
+        }
+        // Overwrites an arbitrary nominee record: admin tooling only.
+        if (user.role !== 'admin') {
+            return new Response(JSON.stringify({ success: false, error: 'Forbidden: admin only' }), { status: 403 });
         }
 
         const { nominee_id, file_url } = await req.json();

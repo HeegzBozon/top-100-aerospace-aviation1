@@ -33,8 +33,16 @@ export default async function (req: Request): Promise<Response> {
     if (user && user.role !== 'admin') {
       return Response.json({ error: 'Forbidden: admin only' }, { status: 403 });
     }
-    if (!user && body.__source !== 'workflow') {
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    // An unattended run is only the scheduled rollover of the active cohort. It may not
+    // name its own source seasons (that is the archival backfill) and may not touch a
+    // season that has been finalized, so the marker can no longer stand in for a session.
+    if (!user) {
+      if (body.__source !== 'workflow') {
+        return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+      if (Array.isArray(body.source_season_ids) && body.source_season_ids.length > 0) {
+        return Response.json({ error: 'Forbidden: source seasons require an admin session' }, { status: 403 });
+      }
     }
 
     if (!targetSeasonId) {

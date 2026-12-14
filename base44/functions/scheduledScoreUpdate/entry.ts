@@ -52,6 +52,20 @@ export { runScheduledUpdate };
 // This endpoint is for the cron job scheduler.
 Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
+
+    // Runs the full recalculation under the service role: admin only.
+    const caller = await base44.auth.me().catch(() => null);
+    if (!caller) {
+        return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), {
+            status: 401, headers: { 'Content-Type': 'application/json' }
+        });
+    }
+    if (caller.role !== 'admin') {
+        return new Response(JSON.stringify({ success: false, error: 'Forbidden: admin only' }), {
+            status: 403, headers: { 'Content-Type': 'application/json' }
+        });
+    }
+
     try {
         const result = await runScheduledUpdate(base44.asServiceRole);
         return new Response(JSON.stringify(result), {

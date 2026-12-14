@@ -10,6 +10,15 @@ Deno.serve(async (req) => {
       return Response.json({ skipped: true, reason: 'No respondent email' });
     }
 
+    // This runs unattended from the survey workflow, so the recipient is proved to be a
+    // real respondent before the address in the payload is ever mailed.
+    const responses = await base44.asServiceRole.entities.SurveyResponse.filter({
+      respondent_email: data.respondent_email,
+    });
+    if (!responses.length) {
+      return Response.json({ skipped: true, reason: 'No matching survey response' });
+    }
+
     const firstName = (data.respondent_name || '').split(' ')[0] || 'there';
 
     const html = `

@@ -2,7 +2,16 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.5.0';
 
 Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
-    
+
+    // Reads the member directory under the service role: admin only.
+    const caller = await base44.auth.me().catch(() => null);
+    if (!caller) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+    }
+    if (caller.role !== 'admin') {
+        return new Response(JSON.stringify({ error: 'Forbidden: admin only' }), { status: 403 });
+    }
+
     try {
         console.log('🔍 Starting profile photo diagnostics...');
         
@@ -54,7 +63,7 @@ Deno.serve(async (req) => {
                 // Collect sample URLs (first 5)
                 if (report.users.sampleUrls.length < 5) {
                     report.users.sampleUrls.push({
-                        email: user.email,
+                        user_id: user.id,
                         url: url,
                         urlType: url.includes('supabase') ? 'supabase' : 
                                  url.includes('base44') ? 'base44' : 

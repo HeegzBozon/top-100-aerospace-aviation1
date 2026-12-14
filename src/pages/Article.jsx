@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useToast } from "@/components/ui/use-toast";
+import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import ArticleEditor from '@/components/wiki/ArticleEditor';
 import ArticleHistory from '@/components/wiki/ArticleHistory';
 import DiscussionPanel from '@/components/wiki/DiscussionPanel';
@@ -178,7 +179,7 @@ export default function ArticlePage() {
         <div className="bg-white rounded-lg shadow-sm p-8 mb-8">
           <div 
             className="prose prose-lg max-w-none"
-            dangerouslySetInnerHTML={{ __html: article.content }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.content) }}
           />
         </div>
 

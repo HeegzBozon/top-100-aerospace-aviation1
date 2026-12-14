@@ -79,9 +79,13 @@ Deno.serve(async (req) => {
         }
         
         base44.auth.setToken(authHeader.split(' ')[1]);
-        const user = await base44.auth.me();
+        const user = await base44.auth.me().catch(() => null);
         if (!user) {
             return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+        }
+        // Bulk import of members, nominees and ballots: admin tooling only.
+        if (user.role !== 'admin') {
+            return new Response(JSON.stringify({ error: 'Forbidden: admin only' }), { status: 403 });
         }
 
         const { data, fieldMapping, jobName } = await req.json();

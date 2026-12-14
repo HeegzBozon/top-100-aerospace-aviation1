@@ -1,13 +1,18 @@
-import { createClient } from 'npm:@base44/sdk@0.1.0';
+import { createClient, createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 
 const base44 = createClient({
     appId: Deno.env.get('BASE44_APP_ID'),
 });
 
-Deno.serve(async (_req) => {
-    // This function is intended to be run on a schedule (e.g., a cron job).
-    // It doesn't require admin authentication if triggered by a trusted scheduler.
-    // For manual triggering via UI in the future, auth should be re-added.
+Deno.serve(async (req) => {
+    // Deletes and rebuilds the day's standings under the service role: admin only.
+    const caller = await createClientFromRequest(req).auth.me().catch(() => null);
+    if (!caller) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+    }
+    if (caller.role !== 'admin') {
+        return new Response(JSON.stringify({ error: 'Forbidden: admin only' }), { status: 403 });
+    }
     
     try {
         console.log('Starting daily standings recording...');

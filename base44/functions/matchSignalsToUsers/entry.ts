@@ -1,4 +1,4 @@
-import { createClient } from 'npm:@base44/sdk@0.1.0';
+import { createClient, createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 
 const base44 = createClient({
     appId: Deno.env.get('BASE44_APP_ID'),
@@ -16,6 +16,15 @@ Deno.serve(async (req) => {
     }
 
     try {
+        // Writes signals and readiness scores under the service role: admin only.
+        const caller = await createClientFromRequest(req).auth.me().catch(() => null);
+        if (!caller) {
+            return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: corsHeaders });
+        }
+        if (caller.role !== 'admin') {
+            return new Response(JSON.stringify({ error: 'Forbidden: admin only' }), { status: 403, headers: corsHeaders });
+        }
+
         const body = await req.json();
         const { action, signals } = body;
 

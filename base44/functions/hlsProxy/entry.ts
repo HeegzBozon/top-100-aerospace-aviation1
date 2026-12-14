@@ -11,6 +11,23 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 const CACHE = new Map();
 const CACHE_TTL = 300000; // 5 minutes
 
+// The proxy must never be usable to reach an internal service or cloud metadata.
+function isPrivateHost(hostname) {
+  const host = (hostname || '').toLowerCase();
+  if (!host) return true;
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.internal') || host.endsWith('.local')) return true;
+  if (host.startsWith('[') || host.includes(':')) return true; // IPv6 literals
+  const parts = host.split('.');
+  if (parts.length !== 4 || !parts.every(p => /^\d+$/.test(p))) return false;
+  const [a, b] = parts.map(Number);
+  if (a === 10 || a === 127 || a === 0) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  return false;
+}
+
 function isCacheable(url) {
   // Cache manifests, not segments (they're large)
   return url?.includes('.m3u8');
@@ -63,11 +80,15 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Missing streamUrl' }, { status: 400 });
     }
 
-    // Validate URL is actually a URL
+    // Validate URL is actually a URL, and that it points at a public origin.
+    let parsedStreamUrl;
     try {
-      new URL(streamUrl);
+      parsedStreamUrl = new URL(streamUrl);
     } catch {
       return Response.json({ error: 'Invalid streamUrl' }, { status: 400 });
+    }
+    if (!['http:', 'https:'].includes(parsedStreamUrl.protocol) || isPrivateHost(parsedStreamUrl.hostname)) {
+      return Response.json({ error: 'streamUrl is not an allowed origin' }, { status: 400 });
     }
 
     // MANIFEST REQUEST: fetch m3u8, rewrite URLs, return
