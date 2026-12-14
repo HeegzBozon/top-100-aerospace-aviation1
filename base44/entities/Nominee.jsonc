@@ -8,14 +8,42 @@
     },
     "nominee_email": {
       "type": "string",
-      "description": "Primary email contact for the nominee"
+      "description": "Primary email contact for the nominee",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "secondary_emails": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Additional email addresses associated with this nominee"
+      "description": "Additional email addresses associated with this nominee",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "linkedin_profile_url": {
       "type": "string",
@@ -76,7 +104,21 @@
     },
     "nominated_by": {
       "type": "string",
-      "description": "Email of the person who nominated them"
+      "description": "Email of the person who nominated them",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "status": {
       "type": "string",
@@ -104,7 +146,21 @@
     },
     "claim_requested_by": {
       "type": "string",
-      "description": "Email of user who requested to claim this profile"
+      "description": "Email of user who requested to claim this profile",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "claim_requested_date": {
       "type": "string",
@@ -442,7 +498,21 @@
     },
     "claimed_by_user_email": {
       "type": "string",
-      "description": "Email of user who claimed this profile. Legacy display-only link; the authoritative link is claimed_by_user_id."
+      "description": "Email of user who claimed this profile. Legacy display-only link; the authoritative link is claimed_by_user_id.",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "six_word_story": {
       "type": "string",
@@ -450,7 +520,21 @@
     },
     "raw_nomination_data": {
       "type": "object",
-      "description": "Original nomination form data"
+      "description": "Original nomination form data",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "league_id": {
       "type": "string",
@@ -491,7 +575,21 @@
         "type": "string"
       },
       "default": [],
-      "description": "List of user emails who have sent flowers to this nominee"
+      "description": "List of user emails who have sent flowers to this nominee",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "perception_layer_score": {
       "type": "number",
