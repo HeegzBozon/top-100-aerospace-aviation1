@@ -80,7 +80,7 @@ export default function LandingHero() {
                 style={{ background: `radial-gradient(circle, ${brandColors.goldPrestige}60, transparent 70%)` }}
               />
               <img
-                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/5ece7f59b_TOP100AerospaceAviationlogo.png"
+                src="https://top100aero.space/brand/5ece7f59b_TOP100AerospaceAviationlogo.png"
                 alt="TOP 100 Aerospace & Aviation"
                 className="relative h-44 sm:h-52 md:h-60 w-auto drop-shadow-2xl"
               />

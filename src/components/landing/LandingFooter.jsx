@@ -21,7 +21,7 @@ export default function LandingFooter({ onFooterLinkClick }) {
           {/* Logo/Brand */}
           <div className="flex items-center gap-3">
             <img 
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/5ece7f59b_TOP100AerospaceAviationlogo.png"
+              src="https://top100aero.space/brand/5ece7f59b_TOP100AerospaceAviationlogo.png"
               alt="TOP 100 Aerospace & Aviation"
               className="h-14 w-14 object-contain"
             />

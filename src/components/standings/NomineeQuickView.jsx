@@ -124,7 +124,7 @@ export default function NomineeQuickView({ nominee, onClose }) {
                 <div className="text-center">
                   <div className="relative w-32 h-32 mx-auto mb-4">
                     <img
-                      src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/e15baa063_Gemini_Generated_Image_4pcatw4pcatw4pca.png"
+                      src="https://top100aero.space/brand/e15baa063_Gemini_Generated_Image_4pcatw4pcatw4pca.png"
                       alt="Laurel wreath"
                       className="absolute inset-0 w-full h-full object-contain"
                     />

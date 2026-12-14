@@ -150,7 +150,7 @@ export default function CommsMainView({ onOpenMobileSidebar, onComposerActiveCha
           </button>
           <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 ring-2 ring-amber-400/30 bg-gradient-to-br from-[#0a1628] to-[#1a2f5a]">
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/6cfeb5817_generated_image.png"
+              src="https://top100aero.space/brand/6cfeb5817_generated_image.png"
               alt="Lt. Perry"
               className="w-full h-full object-cover"
               onError={(e) => { e.currentTarget.style.display = 'none'; }}

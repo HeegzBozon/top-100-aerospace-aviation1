@@ -50,7 +50,7 @@ export default function MobileSearch({ open, onClose }) {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <img
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/5ce29eba0_ChatGPTImageDec3202506_22_48PM.png"
+                  src="https://top100aero.space/brand/5ce29eba0_ChatGPTImageDec3202506_22_48PM.png"
                   alt="TOP 100"
                   className="w-10 h-10 object-contain"
                 />

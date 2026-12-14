@@ -1,5 +1,5 @@
 const LOGO =
-  'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/72caf8e2f_TOP100AerospaceAviationlogo.png';
+  'https://top100aero.space/brand/72caf8e2f_TOP100AerospaceAviationlogo.png';
 
 const SERIF = "'Playfair Display', Georgia, serif";
 const SANS = 'Arial, Helvetica, sans-serif';

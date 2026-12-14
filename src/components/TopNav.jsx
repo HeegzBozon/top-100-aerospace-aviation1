@@ -216,7 +216,7 @@ export default function TopNav() {
           {/* Logo */}
           <Link to={createPageUrl('Landing')} className="flex items-center gap-2 md:gap-3">
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/5ece7f59b_TOP100AerospaceAviationlogo.png"
+              src="https://top100aero.space/brand/5ece7f59b_TOP100AerospaceAviationlogo.png"
               alt="TOP 100 Aerospace & Aviation"
               className="h-9 w-9 md:h-12 md:w-12 object-contain"
             />

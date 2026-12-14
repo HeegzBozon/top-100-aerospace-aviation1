@@ -12,7 +12,7 @@ const brandColors = {
   cream: '#faf8f5',
 };
 
-const WREATH_URL = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/90f4fd33a_Gemini_Generated_Image_s3pahzs3pahzs3pa.png';
+const WREATH_URL = 'https://top100aero.space/brand/90f4fd33a_Gemini_Generated_Image_s3pahzs3pahzs3pa.png';
 
 export default function EnhancedProfilePanel({ nominee, rank, onClose, onShare }) {
   if (!nominee) return null;

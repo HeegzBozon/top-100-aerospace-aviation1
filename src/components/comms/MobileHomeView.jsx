@@ -42,7 +42,7 @@ export default function MobileHomeView({ isDarkMode = false, setIsDarkMode, onSe
       <div className="sticky top-0 z-20" style={headerStyle}>
         <div className="flex items-center justify-between px-4 py-3">
           <img
-            src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/b9767349c_TOP100AerospaceAviationlogo.png"
+            src="https://top100aero.space/brand/b9767349c_TOP100AerospaceAviationlogo.png"
             alt="TOP 100"
             className="w-9 h-9 rounded-xl object-contain"
           />

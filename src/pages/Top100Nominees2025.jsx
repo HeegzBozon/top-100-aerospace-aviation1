@@ -670,7 +670,7 @@ export default function Top100Nominees2025() {
                                   <div className="flex-shrink-0">
                                     <div className="relative w-16 h-16 sm:w-20 sm:h-20">
                                       <img
-                                        src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/e15baa063_Gemini_Generated_Image_4pcatw4pcatw4pca.png"
+                                        src="https://top100aero.space/brand/e15baa063_Gemini_Generated_Image_4pcatw4pcatw4pca.png"
                                         alt="Laurel wreath"
                                         className="absolute inset-0 w-full h-full object-contain"
                                       />
@@ -772,7 +772,7 @@ export default function Top100Nominees2025() {
                 >
                     <div className="absolute inset-0 w-full h-full">
                         <img
-                            src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/e15baa063_Gemini_Generated_Image_4pcatw4pcatw4pca.png"
+                            src="https://top100aero.space/brand/e15baa063_Gemini_Generated_Image_4pcatw4pcatw4pca.png"
                             alt="Laurel wreath"
                             className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />

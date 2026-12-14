@@ -44,7 +44,7 @@ function PerryMessageBubble({ message, showAvatar }) {
         ) : (
           <div className="w-8 h-8 rounded-lg shrink-0 overflow-hidden shadow-sm ring-1 ring-amber-400/30 bg-gradient-to-br from-[#0a1628] to-[#1a2f5a]">
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/6cfeb5817_generated_image.png"
+              src="https://top100aero.space/brand/6cfeb5817_generated_image.png"
               alt="Lt. Perry"
               className="w-full h-full object-cover"
               onError={(e) => { e.currentTarget.style.display = 'none'; }}
@@ -328,7 +328,7 @@ export default function PerryDMThread({ user, crpCurrentStep, crpCompletedSteps 
             {isLoading && (
               <div className="flex gap-3">
                 <div className="w-8 h-8 rounded-lg shrink-0 overflow-hidden ring-1 ring-amber-400/30 bg-gradient-to-br from-[#0a1628] to-[#1a2f5a] shadow-sm">
-                  <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/6cfeb5817_generated_image.png" alt="" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                  <img src="https://top100aero.space/brand/6cfeb5817_generated_image.png" alt="" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                 </div>
                 <div className="bg-white border border-gray-100 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
                   <div className="flex gap-1 items-center h-4">

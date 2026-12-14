@@ -27,7 +27,7 @@ const DEFAULT_ORDER = ["index", "threads", "later"];
 // App logo component
 const AppLogo = () => (
   <img
-    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/b9767349c_TOP100AerospaceAviationlogo.png"
+    src="https://top100aero.space/brand/b9767349c_TOP100AerospaceAviationlogo.png"
     alt="TOP 100"
     className="w-9 h-9 rounded-xl object-contain shadow-md"
   />

@@ -100,7 +100,7 @@ export default function NoConversationPlaceholder() {
           {/* Logos */}
           <div className="flex items-center justify-center gap-6 mb-4">
             <img 
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/a2c16e1a2_Gemini_Generated_Image_chl0uochl0uochl0-removebg-preview.png"
+              src="https://top100aero.space/brand/a2c16e1a2_Gemini_Generated_Image_chl0uochl0uochl0-removebg-preview.png"
               alt="TOP 100 Rapid Response Network & Framework"
               className="h-screen max-h-96 object-contain"
             />
@@ -122,7 +122,7 @@ export default function NoConversationPlaceholder() {
 
           {/* Download Whitepaper - Top position */}
           <a
-            href="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/23d4ee06e_TOP100_Messaging_Platform_Whitepaper_20260314docx.pdf"
+            href="https://top100aero.space/brand/23d4ee06e_TOP100_Messaging_Platform_Whitepaper_20260314docx.pdf"
             download
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-200 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 text-sm font-semibold"
           >

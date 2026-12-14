@@ -22,7 +22,7 @@ export default function LtPerryButton() {
         className="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-40 w-14 h-14 md:w-16 md:h-16 rounded-full shadow-lg active:shadow-md transition-all active:scale-95 flex items-center justify-center bg-white border border-slate-200"
       >
         <img
-          src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/e751dcfd8_TOP100Aerospacelogo.png"
+          src="https://top100aero.space/brand/e751dcfd8_TOP100Aerospacelogo.png"
           alt="Top 100 Aerospace & Aviation"
           className="w-10 h-10 md:w-12 md:h-12 object-contain"
         />
@@ -34,7 +34,7 @@ export default function LtPerryButton() {
           {/* Header with Lt. Perry Profile Photo */}
           <div className="shrink-0 px-6 py-6 flex items-center gap-4 bg-slate-50 border-b border-slate-200">
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/96ea17d68_Gemini_Generated_Image_8b7xe68b7xe68b7x-3.png"
+              src="https://top100aero.space/brand/96ea17d68_Gemini_Generated_Image_8b7xe68b7xe68b7x-3.png"
               alt="Lt. Perry"
               className="w-12 h-12 md:w-14 md:h-14 rounded-full object-cover shadow-sm"
             />

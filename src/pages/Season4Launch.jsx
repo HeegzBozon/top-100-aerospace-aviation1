@@ -24,7 +24,7 @@ export default function Season4Launch() {
           {/* Logo */}
           <motion.div {...fadeUp(0)} className="mb-8">
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/6cfeb5817_generated_image.png"
+              src="https://top100aero.space/brand/6cfeb5817_generated_image.png"
               alt="TOP 100 Aerospace & Aviation"
               className="w-24 h-24 mx-auto rounded-full object-cover ring-4 ring-[#c9a87c]/40"
               onError={(e) => { e.currentTarget.style.display = 'none'; }}

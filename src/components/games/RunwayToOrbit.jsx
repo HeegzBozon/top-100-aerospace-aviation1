@@ -678,7 +678,7 @@ export default function RunwayToOrbit({ onComplete }) {
                 ]
               }}
               transition={{ duration: 3, repeat: Infinity }}
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68996845be6727838fdb822e/5ece7f59b_TOP100AerospaceAviationlogo.png"
+              src="https://top100aero.space/brand/5ece7f59b_TOP100AerospaceAviationlogo.png"
               alt="TOP 100 Aerospace & Aviation"
               className="relative h-56 md:h-80 w-auto mx-auto"
             />
