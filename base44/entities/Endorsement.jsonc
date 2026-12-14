@@ -8,11 +8,39 @@
     },
     "nominee_email": {
       "type": "string",
-      "description": "Email of the Fellow being endorsed. Used to resolve the wall when no Nominee record exists."
+      "description": "Email of the Fellow being endorsed. Used to resolve the wall when no Nominee record exists.",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "endorser_email": {
       "type": "string",
-      "description": "Email of the user giving the endorsement"
+      "description": "Email of the user giving the endorsement",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "season_id": {
       "type": "string",

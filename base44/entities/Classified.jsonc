@@ -36,7 +36,21 @@
     },
     "posted_by_email": {
       "type": "string",
-      "description": "Email of the Fellow who put the notice up. Ownership key for writes; never rendered on the board."
+      "description": "Email of the Fellow who put the notice up. Ownership key for writes; never rendered on the board.",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "posted_by_name": {
       "type": "string",

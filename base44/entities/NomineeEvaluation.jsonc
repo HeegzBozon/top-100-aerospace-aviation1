@@ -8,7 +8,21 @@
     },
     "evaluator_email": {
       "type": "string",
-      "description": "Email of the player/evaluator"
+      "description": "Email of the player/evaluator",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "mini_game_type": {
       "type": "string",

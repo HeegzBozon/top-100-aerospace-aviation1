@@ -95,7 +95,21 @@
     },
     "created_by_email": {
       "type": "string",
-      "description": "Email of admin who created this survey"
+      "description": "Email of admin who created this survey",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     }
   },
   "required": [

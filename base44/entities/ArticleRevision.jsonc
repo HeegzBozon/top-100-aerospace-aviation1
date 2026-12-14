@@ -20,7 +20,21 @@
     },
     "editor_email": {
       "type": "string",
-      "description": "Email of the user who made this edit"
+      "description": "Email of the user who made this edit",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "editor_name": {
       "type": "string",

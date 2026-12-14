@@ -26,7 +26,21 @@
     },
     "facilitator_email": {
       "type": "string",
-      "description": "Email of the named human owning facilitation. Coordination role only; confers zero selection weight and is never read by discovery, ranking, or scoring."
+      "description": "Email of the named human owning facilitation. Coordination role only; confers zero selection weight and is never read by discovery, ranking, or scoring.",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "facilitator_name": {
       "type": "string",

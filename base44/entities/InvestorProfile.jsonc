@@ -4,7 +4,21 @@
   "properties": {
     "user_email": {
       "type": "string",
-      "description": "Email of the investor/user"
+      "description": "Email of the investor/user",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "investor_type": {
       "type": "string",

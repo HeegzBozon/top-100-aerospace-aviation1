@@ -31,7 +31,21 @@
       "items": {
         "type": "string"
       },
-      "description": "Council member email addresses"
+      "description": "Council member email addresses",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "member_roles": {
       "type": "object",

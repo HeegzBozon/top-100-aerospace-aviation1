@@ -4,7 +4,21 @@
   "properties": {
     "provider_email": {
       "type": "string",
-      "description": "Email of the provider offering this unit"
+      "description": "Email of the provider offering this unit",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "title": {
       "type": "string",

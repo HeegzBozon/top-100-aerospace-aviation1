@@ -8,7 +8,21 @@
     },
     "client_email": {
       "type": "string",
-      "description": "Email of the client"
+      "description": "Email of the client",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "client_name": {
       "type": "string",

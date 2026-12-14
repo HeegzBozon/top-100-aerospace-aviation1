@@ -8,7 +8,21 @@
     },
     "user_email": {
       "type": "string",
-      "description": "Email of the user providing the update"
+      "description": "Email of the user providing the update",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "yesterday": {
       "type": "string",

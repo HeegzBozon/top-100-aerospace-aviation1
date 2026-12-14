@@ -16,7 +16,21 @@
     },
     "uploader_email": {
       "type": "string",
-      "description": "Email of the person who uploaded the photo"
+      "description": "Email of the person who uploaded the photo",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "status": {
       "type": "string",

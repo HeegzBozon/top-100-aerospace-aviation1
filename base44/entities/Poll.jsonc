@@ -8,7 +8,21 @@
     },
     "creator_email": {
       "type": "string",
-      "description": "Email of poll creator"
+      "description": "Email of poll creator",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "question": {
       "type": "string",

@@ -13,7 +13,21 @@
     },
     "host_email": {
       "type": "string",
-      "description": "Host email"
+      "description": "Host email",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "host_name": {
       "type": "string",
