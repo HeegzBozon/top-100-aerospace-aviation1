@@ -55,7 +55,8 @@ Deno.serve(async (req) => {
         channel_type: 'personal',
         channel_name: `${displayName} (LinkedIn)`,
         platform_user_id: platformUserId,
-        access_token: accessToken,
+        // The connector token is the platform's own credential: it is resolved at
+        // publish time and never written to a record a member can read.
         profile_name: displayName,
         profile_image_url: pictureUrl,
         profile_handle: profile.email || null,
@@ -147,7 +148,7 @@ Deno.serve(async (req) => {
         channel_type: 'business',
         channel_name: `${orgName} (LinkedIn Page)`,
         platform_user_id: org_id,
-        access_token: accessToken,
+        // Never persisted: see the personal branch above.
         profile_name: orgName,
         profile_image_url: null,
         profile_handle: null,

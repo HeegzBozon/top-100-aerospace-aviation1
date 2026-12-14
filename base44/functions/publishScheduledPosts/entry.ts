@@ -50,13 +50,25 @@ Deno.serve(async (req) => {
           continue;
         }
 
-        // Always resolve a fresh token from the connector at publish time
+        // LinkedIn always publishes on the app-level connector token, resolved here at
+        // publish time. It is never stored on the channel record, which the member can read.
         let liveToken = ch.access_token;
         if (ch.platform === 'linkedin') {
+          let conn = null;
           try {
-            const conn = await base44.asServiceRole.connectors.getConnection('linkedin');
-            if (conn?.accessToken) liveToken = conn.accessToken;
-          } catch (_) { /* fall back to stored token */ }
+            conn = await base44.asServiceRole.connectors.getConnection('linkedin');
+          } catch (_) { /* reported below */ }
+          liveToken = conn?.accessToken || null;
+          if (!liveToken) {
+            publishResults.push({
+              channel_id: channelId,
+              platform: 'linkedin',
+              status: 'failed',
+              error: 'LinkedIn connector not authorized',
+            });
+            anyFailed = true;
+            continue;
+          }
         }
 
         // Resolve fresh Instagram token if needed

@@ -55,6 +55,10 @@ export default defineConfig({
   },
   build: {
     chunkSizeWarningLimit: 500,
+    // The size report gzips every emitted chunk in memory after bundling, which on a
+    // graph this size is the last few hundred megabytes the build does not have to
+    // spend. Nothing here reads the report, so it is turned off.
+    reportCompressedSize: false,
     // Ship ES2020 as written. esbuild otherwise rewrites syntax the platform's browsers
     // all speak natively (async/await, optional chaining, class fields) and injects the
     // helpers it needs to do it — bytes no visitor here ever runs. The modulepreload
