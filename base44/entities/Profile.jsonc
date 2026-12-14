@@ -4,7 +4,21 @@
   "properties": {
     "user_email": {
       "type": "string",
-      "description": "Link to the built-in User via email"
+      "description": "Link to the built-in User via email",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "headline": {
       "type": "string",

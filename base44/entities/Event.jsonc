@@ -95,7 +95,21 @@
     },
     "host_email": {
       "type": "string",
-      "description": "Email of the host / community ambassador who created the event"
+      "description": "Email of the host / community ambassador who created the event",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "host_name": {
       "type": "string",
@@ -110,7 +124,21 @@
       "items": {
         "type": "string"
       },
-      "description": "List of attendee emails (RSVPs)"
+      "description": "List of attendee emails (RSVPs)",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "status": {
       "type": "string",
@@ -143,7 +171,21 @@
     },
     "submitted_by_email": {
       "type": "string",
-      "description": "Email of the community member who submitted the event"
+      "description": "Email of the community member who submitted the event",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "is_official": {
       "type": "boolean",
