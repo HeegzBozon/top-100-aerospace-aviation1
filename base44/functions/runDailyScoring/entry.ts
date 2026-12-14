@@ -2,7 +2,16 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.5.0';
 
 Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
-    
+
+    // Admin only: this rewrites a core reputation metric across the whole pool.
+    const user = await base44.auth.me().catch(() => null);
+    if (!user || user.role !== 'admin') {
+        return new Response(JSON.stringify({ error: 'Forbidden: Admin access required' }), {
+            status: 403,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+
     try {
         console.log('🚀 Syncing Aura Score to ELO Rating for ALL nominees...');
         

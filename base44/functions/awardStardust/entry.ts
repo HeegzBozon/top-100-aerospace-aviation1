@@ -20,6 +20,30 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Missing required parameter: action_type.' }), { status: 400 });
     }
 
+    // One grant per action type per day. A reward is paid for an action, not per call,
+    // so repeating the request cannot mint stardust.
+    const dayStart = new Date();
+    dayStart.setHours(0, 0, 0, 0);
+    const priorPage = await base44.asServiceRole.entities.RewardGrant.filter(
+      { user_id: user.id, reason_code: String(action_type).toUpperCase() },
+      '-granted_at',
+      50
+    );
+    const priorRows = Array.isArray(priorPage) ? priorPage : (priorPage?.items || []);
+    const alreadyToday = priorRows.some(
+      (g) => new Date(g.granted_at || g.created_date).getTime() >= dayStart.getTime()
+    );
+    if (alreadyToday) {
+      return new Response(JSON.stringify({
+        success: true,
+        stardust_awarded: 0,
+        message: 'This action has already been rewarded today.',
+      }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     const result = await grantStardust(base44.asServiceRole, {
       user_id: user.id,
       action_type,

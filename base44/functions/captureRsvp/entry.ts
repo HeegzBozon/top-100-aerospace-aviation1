@@ -39,6 +39,20 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'experience_type and user_email are required' }, { status: 400 });
     }
 
+    // A well-formed address before anything reaches the CRM.
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(user_email).trim())) {
+      return Response.json({ error: 'A valid email address is required' }, { status: 400 });
+    }
+
+    // Throttle: one address may not flood the CRM from this endpoint.
+    const priorPage = await base44.asServiceRole.entities.Rsvp.filter({ user_email }, '-created_date', 20);
+    const priorRows = Array.isArray(priorPage) ? priorPage : (priorPage?.items || []);
+    const hourAgo = Date.now() - 60 * 60 * 1000;
+    const recentCount = priorRows.filter((r) => new Date(r.created_date).getTime() > hourAgo).length;
+    if (recentCount >= 3) {
+      return Response.json({ error: 'Too many submissions from this address. Please try again later.' }, { status: 429 });
+    }
+
     const locationId = Deno.env.get('GOHIGHLEVEL_LOCATION_ID');
     const tags = EXPERIENCE_TAGS[experience_type] || ['RSVP'];
     const resolvedStatus = status || (experience_type === 'launch_party' ? 'rsvp' : 'waitlist');

@@ -235,9 +235,11 @@ export default function HelpCenter() {
                                             </Badge>
                                         )}
                                     </div>
-                                    <p className="text-sm mb-3 line-clamp-2" style={{ color: `${brandColors.navyDeep}80` }}
-                                        dangerouslySetInnerHTML={{ __html: article.content.substring(0, 200).replace(/<[^>]*>/g, '') + '...' }}
-                                    />
+                                    {/* Rendered as text, never as HTML: a single-pass tag strip is a known
+                                        bypass (nested tags reassemble into live markup). */}
+                                    <p className="text-sm mb-3 line-clamp-2" style={{ color: `${brandColors.navyDeep}80` }}>
+                                        {(article.content || '').replace(/<[^>]*>/g, '').substring(0, 200) + '...'}
+                                    </p>
                                     <div className="flex items-center gap-4 text-xs" style={{ color: `${brandColors.navyDeep}60` }}>
                                         <span>{article.category}</span>
                                         <span>{article.views || 0} views</span>

@@ -175,7 +175,21 @@
     },
     "application_email": {
       "type": "string",
-      "description": "Email for applications"
+      "description": "Email for applications",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "status": {
       "type": "string",

@@ -34,7 +34,8 @@ export const createCheckoutSession = async ({ bookingId }) => {
 
             // 3. Initialize Stripe
             const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
-            const origin = req.headers.get("origin") || "https://app.base44.com"; // Fallback or dynamic
+            // Redirects are built server-side: a caller can never point a paid flow at another site.
+            const origin = "https://top100aero.space";
 
             // 4. Determine Payment Routing (Tiered Royalty System)
             // Tiers: standard=20%, verified=15%, partner=10%, sponsor=5%

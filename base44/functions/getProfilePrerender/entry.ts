@@ -128,6 +128,17 @@ export default async function (req: Request): Promise<Response> {
       .map((s) => `<span class="skill">${escapeHtml(s)}</span>`)
       .join("");
 
+    // JSON-LD is emitted inside a <script> element, where JSON.stringify alone is not
+    // safe: a "</script>" or "<!--" in any record field would close the block and become
+    // live HTML. Neutralise those sequences before serialising.
+    const jsonLd = (value) =>
+      JSON.stringify(value)
+        .replace(/</g, "\\u003c")
+        .replace(/>/g, "\\u003e")
+        .replace(/&/g, "\\u0026")
+        .replace(/\u2028/g, "\\u2028")
+        .replace(/\u2029/g, "\\u2029");
+
     const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -143,8 +154,8 @@ export default async function (req: Request): Promise<Response> {
 <meta property="og:url" content="${canonical}">
 ${n.avatar_url ? `<meta property="og:image" content="${escapeHtml(n.avatar_url)}">` : ""}
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">${JSON.stringify(personSchema)}</script>
-<script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
+<script type="application/ld+json">${jsonLd(personSchema)}</script>
+<script type="application/ld+json">${jsonLd(breadcrumbSchema)}</script>
 <style>
   body{font-family:Georgia,'Times New Roman',serif;background:#faf8f5;color:#16293f;margin:0;line-height:1.6}
   .wrap{max-width:760px;margin:0 auto;padding:40px 20px 80px}

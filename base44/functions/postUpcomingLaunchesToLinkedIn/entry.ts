@@ -18,17 +18,10 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    // Support both manual (admin-authed) and scheduled (service role) invocations
-    let isAuthorized = false;
-    try {
-      const user = await base44.auth.me();
-      if (user?.role === 'admin') isAuthorized = true;
-    } catch {
-      // Called from scheduler — no user session, use service role
-      isAuthorized = true;
-    }
-
-    if (!isAuthorized) {
+    // Admin only. An auth failure is never an authorization: if the session cannot be
+    // read, the caller is anonymous and is refused like any other.
+    const user = await base44.auth.me().catch(() => null);
+    if (!user || user.role !== 'admin') {
       return Response.json({ error: 'Admin access required' }, { status: 403 });
     }
 

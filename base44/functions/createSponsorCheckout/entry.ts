@@ -91,25 +91,20 @@ export default async function (req: Request): Promise<Response> {
     next_action: 'Send the agreement with the receipt, then approve the placement.',
   };
 
-  const deal = live
-    ? await sr.entities.PatronDeal.update(live.id, {
-        ...dealPayload,
-        notes: [live.notes, notes].filter(Boolean).join('\n\n---\n\n'),
-        stage_history: [
-          ...(Array.isArray(live.stage_history) ? live.stage_history : []),
-          { stage: 'committed', at: new Date().toISOString(), by: 'sponsor lounge', note: `${tier} at ${card.rate}` },
-        ],
-      })
-    : await sr.entities.PatronDeal.create({
-        ...dealPayload,
-        ghl_sync_state: 'pending',
-        stage_history: [
-          { stage: 'identified', at: new Date().toISOString(), by: 'sponsor lounge', note: source_detail },
-          { stage: 'committed', at: new Date().toISOString(), by: 'sponsor lounge', note: `${tier} at ${card.rate}` },
-        ],
-      });
+  // A self-serve checkout only ever opens a new deal. It never rewrites a deal that
+  // already exists, because the address that selected it is unverified and a stranger
+  // must not be able to restate another organisation's pipeline record.
+  const deal = await sr.entities.PatronDeal.create({
+    ...dealPayload,
+    ghl_sync_state: 'pending',
+    stage_history: [
+      { stage: 'identified', at: new Date().toISOString(), by: 'sponsor lounge', note: source_detail },
+      { stage: 'committed', at: new Date().toISOString(), by: 'sponsor lounge', note: `${tier} at ${card.rate}` },
+    ],
+  });
 
-  const origin = req.headers.get('origin') || 'https://top100aerospaceandaviation.base44.app';
+  // Redirects are built server-side: a caller can never point a paid flow at another site.
+  const origin = 'https://top100aero.space';
   const room = `${origin}/Colony?room=networking-lounge`;
 
   const session = await stripe.checkout.sessions.create({

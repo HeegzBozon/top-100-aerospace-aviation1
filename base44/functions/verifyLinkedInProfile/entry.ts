@@ -90,19 +90,31 @@ Deno.serve(async (req) => {
       verificationResults.linkedin_url_match = nominee.linkedin_profile_url.includes(linkedInSub);
     }
 
-    // Determine if verification passes
-    // Pass if: email matches OR (name matches AND at least one other signal)
-    const isVerified = verificationResults.email_match || 
-      (verificationResults.name_match && (verificationResults.linkedin_url_match || linkedInEmail));
+    // A claim is approved on one strict signal only: the signed-in account's LinkedIn
+    // address is the nominee's own address. A name overlap is not identity, and every
+    // LinkedIn account carries some email, so neither is accepted as proof.
+    const isVerified = verificationResults.email_match === true;
 
     if (!isVerified) {
+      // Not a match: the claim falls to admin review instead of being granted.
+      await base44.asServiceRole.entities.Nominee.update(nominee_id, {
+        claim_status: 'pending',
+        claim_requested_by: user.email,
+        claim_requested_date: new Date().toISOString(),
+        claim_method: 'admin_review',
+      });
+
       return Response.json({
         success: false,
-        error: 'LinkedIn profile does not match nominee record. Please ensure you are claiming the correct profile.',
-        verification_results: verificationResults,
+        pending_review: true,
+        error: 'This LinkedIn profile could not be matched to the record automatically. Your claim has been sent to the selection committee for review.',
+        verification_results: {
+          email_match: false,
+          name_match: verificationResults.name_match,
+          linkedin_url_match: verificationResults.linkedin_url_match,
+        },
         nominee_name: nominee.name,
-        nominee_email: nominee.nominee_email ? `${nominee.nominee_email.substring(0, 3)}***` : null,
-      }, { status: 403 });
+      }, { status: 202 });
     }
 
     // Verification passed - update nominee with claim and LinkedIn data

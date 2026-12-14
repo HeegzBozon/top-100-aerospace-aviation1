@@ -61,7 +61,21 @@
     },
     "stripe_connect_account_id": {
       "type": "string",
-      "description": "Stripe Connected Account ID (acct_...) for payouts"
+      "description": "Stripe Connected Account ID (acct_...) for payouts",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "stripe_payouts_enabled": {
       "type": "boolean",

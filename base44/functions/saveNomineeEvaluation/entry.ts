@@ -20,6 +20,11 @@ Deno.serve(async (req) => {
       evaluation_context
     } = await req.json();
 
+    const scores = [technical_excellence, innovation_impact, leadership_influence, community_contribution, future_potential];
+    if (scores.some((s) => !Number.isFinite(Number(s)))) {
+      return Response.json({ error: 'All five rubric scores must be numbers.' }, { status: 400 });
+    }
+
     // Calculate weighted score
     // Technical 25%, Innovation 25%, Leadership 20%, Community 15%, Future 15%
     const weighted_score = (
@@ -30,8 +35,9 @@ Deno.serve(async (req) => {
       (future_potential * 0.15)
     );
 
-    // Save evaluation
-    const evaluation = await base44.asServiceRole.entities.NomineeEvaluation.create({
+    // One evaluation per account per nominee: a second pass replaces the first, so no
+    // single account can stack rows and dominate the published averages.
+    const evaluationPayload = {
       nominee_id,
       evaluator_email: user.email,
       mini_game_type,
@@ -42,7 +48,16 @@ Deno.serve(async (req) => {
       future_potential,
       weighted_score,
       evaluation_context: evaluation_context || {}
+    };
+
+    const prior = await base44.asServiceRole.entities.NomineeEvaluation.filter({
+      nominee_id,
+      evaluator_email: user.email
     });
+
+    const evaluation = prior && prior.length > 0
+      ? await base44.asServiceRole.entities.NomineeEvaluation.update(prior[0].id, evaluationPayload)
+      : await base44.asServiceRole.entities.NomineeEvaluation.create(evaluationPayload);
 
     // Update nominee aggregate scores
     const allEvaluations = await base44.asServiceRole.entities.NomineeEvaluation.filter({
