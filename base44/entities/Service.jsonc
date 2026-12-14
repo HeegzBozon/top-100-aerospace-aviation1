@@ -16,7 +16,21 @@
     },
     "provider_user_email": {
       "type": "string",
-      "description": "Email of the provider (User entity)"
+      "description": "Email of the provider (User entity)",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "provider_name": {
       "type": "string",

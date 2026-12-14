@@ -29,7 +29,21 @@
     },
     "mentor_email": {
       "type": "string",
-      "description": "Email of assigned mentor"
+      "description": "Email of assigned mentor",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "progress_percentage": {
       "type": "number",

@@ -12,11 +12,39 @@
     },
     "reviewer_email": {
       "type": "string",
-      "description": "Email of the client leaving review"
+      "description": "Email of the client leaving review",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "provider_email": {
       "type": "string",
-      "description": "Email of the service provider"
+      "description": "Email of the service provider",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "rating": {
       "type": "number",

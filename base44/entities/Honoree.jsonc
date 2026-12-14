@@ -4,7 +4,21 @@
   "properties": {
     "user_email": {
       "type": "string",
-      "description": "Email of the honoree"
+      "description": "Email of the honoree",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "category_id": {
       "type": "string",

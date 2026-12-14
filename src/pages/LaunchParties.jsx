@@ -30,11 +30,18 @@ export default function LaunchParties() {
     setSeats(new Set(mySeats.map((g) => g.party_id)));
     const ids = list.map((p) => p.id);
     if (ids.length) {
-      const tally = await base44.entities.LaunchPartyGuest.aggregate({
-        query: { party_id: { $in: ids } },
-        groupBy: 'party_id',
-      });
-      setCounts(Object.fromEntries((tally.rows || []).map((r) => [r.party_id, r.count])));
+      // The seat's own address is held privately, so the count is read from the
+      // seats themselves rather than summed: a field rule refuses aggregate.
+      const seats = await base44.entities.LaunchPartyGuest.filter(
+        { party_id: { $in: ids } },
+        { limit: 500 }
+      );
+      setCounts(
+        (seats.items || []).reduce((acc, seat) => {
+          acc[seat.party_id] = (acc[seat.party_id] || 0) + 1;
+          return acc;
+        }, {})
+      );
     } else {
       setCounts({});
     }

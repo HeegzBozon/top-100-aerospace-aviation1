@@ -16,7 +16,21 @@
     },
     "author_email": {
       "type": "string",
-      "description": "Email of sender, stamped from the signed-in member and never from the form."
+      "description": "Email of sender, stamped from the signed-in member and never from the form.",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "text": {
       "type": "string",

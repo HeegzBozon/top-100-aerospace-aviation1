@@ -5,11 +5,39 @@
   "properties": {
     "nominee_email": {
       "type": "string",
-      "description": "Email of the user being nominated"
+      "description": "Email of the user being nominated",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "nominator_email": {
       "type": "string",
-      "description": "Email of the user submitting the nomination"
+      "description": "Email of the user submitting the nomination",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "category_id": {
       "type": "string",

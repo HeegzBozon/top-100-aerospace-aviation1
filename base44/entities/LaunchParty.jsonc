@@ -8,7 +8,21 @@
     },
     "invite_code": {
       "type": "string",
-      "description": "Durable code printed in the invitation link, e.g. 'artemis-iii-night-watch-8f3k2'. It is how a guest reaches the room."
+      "description": "Durable code printed in the invitation link, e.g. 'artemis-iii-night-watch-8f3k2'. It is how a guest reaches the room.",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "launch_id": {
       "type": "string",

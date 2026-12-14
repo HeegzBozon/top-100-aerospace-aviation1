@@ -12,7 +12,21 @@
     },
     "fellow_email": {
       "type": "string",
-      "description": "Email of the Fellow declaring attendance"
+      "description": "Email of the Fellow declaring attendance",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "fellow_name": {
       "type": "string",

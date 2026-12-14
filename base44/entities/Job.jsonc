@@ -221,7 +221,21 @@
     },
     "poster_email": {
       "type": "string",
-      "description": "Email of user who posted the job"
+      "description": "Email of user who posted the job",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     }
   },
   "required": [
