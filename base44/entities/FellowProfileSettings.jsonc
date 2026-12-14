@@ -4,7 +4,21 @@
   "properties": {
     "fellow_email": {
       "type": "string",
-      "description": "Email of the Fellow who owns these settings. Stable key across User and Nominee records."
+      "description": "Email of the Fellow who owns these settings. Stable key across User and Nominee records.",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "fellow_id": {
       "type": "string",

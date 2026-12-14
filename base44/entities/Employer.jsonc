@@ -168,7 +168,21 @@
       "type": "string"
     },
     "primary_contact_email": {
-      "type": "string"
+      "type": "string",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "primary_contact_role": {
       "type": "string"
@@ -177,7 +191,21 @@
       "type": "string"
     },
     "secondary_contact_email": {
-      "type": "string"
+      "type": "string",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "sponsor_status": {
       "type": "string",
@@ -265,7 +293,21 @@
     },
     "owner_email": {
       "type": "string",
-      "description": "Email of the user who created this employer profile"
+      "description": "Email of the user who created this employer profile",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     }
   },
   "required": [
