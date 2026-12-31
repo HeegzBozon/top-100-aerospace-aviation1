@@ -109,7 +109,9 @@ export default function ChapterDivider({ page, carries = '', side, imageUrl, cre
     >
       <PlateArt imageUrl={imageUrl} side={side} />
       <span aria-hidden="true" style={frame(side)} />
-      <PlateCredit credit={credit} alone={alone} />
+      {/* Only the plate that stands on its own carries the credit here: in a spread the
+          right-hand half prints it, so the credit appears once across the gutter. */}
+      {alone && <PlateCredit credit={credit} alone />}
       {num && (
         <span
           aria-hidden="true"
