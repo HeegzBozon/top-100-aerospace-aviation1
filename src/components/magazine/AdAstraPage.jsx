@@ -98,6 +98,11 @@ export default function AdAstraPage({
 }) {
   const signposts = useMemo(() => signpostsIn(pages), [pages]);
   const parts = useMemo(() => partsOf(pages), [pages]);
+  // The book's last word before it becomes an index: the thanks, said once more.
+  const closing = useMemo(
+    () => (page?.content_blocks || []).filter((block) => block.type === 'body'),
+    [page]
+  );
 
   return (
     <div className="w-full h-full overflow-hidden flex flex-col" style={{ background: P.cream }}>
@@ -118,9 +123,25 @@ export default function AdAstraPage({
           </p>
           <div className="mt-4 h-[2px] w-12" style={{ background: P.copper }} />
 
+          {/* The book's closing word: the thanks said again, because the volume is ending
+              and the people it owes are the reason it exists at all. */}
+          {closing.length > 0 && (
+            <section className="mt-5">
+              {closing.map((block, i) => (
+                <p
+                  key={i}
+                  className="mt-2.5 text-[11.5px] leading-relaxed first:mt-0"
+                  style={{ color: 'rgba(30,58,90,0.78)' }}
+                >
+                  {block.text}
+                </p>
+              ))}
+            </section>
+          )}
+
           {/* The issue's doors, gathered */}
           <section className="mt-6">
-            <SectionLabel>Where this issue sends you</SectionLabel>
+            <SectionLabel>Where to go next</SectionLabel>
             {signposts.length ? (
               <ul className="mt-2">
                 {signposts.map((post, i) => (
@@ -235,9 +256,7 @@ export default function AdAstraPage({
           <section className="mt-7" style={{ borderTop: `2px solid ${P.copper}`, paddingTop: 12 }}>
             <SectionLabel>Colophon</SectionLabel>
             <p className="mt-2 text-[10.5px] leading-relaxed" style={{ color: 'rgba(30,58,90,0.7)' }}>
-              {(page?.content_blocks || []).find((block) => block.type === 'body')?.text
-                || issue.colophon
-                || 'TOP 100 Aerospace & Aviation. An institutional publication.'}
+              {issue.colophon || 'TOP 100 Aerospace & Aviation. An institutional publication.'}
             </p>
             <p
               className="mt-3 text-[9px] font-bold uppercase tracking-[0.2em]"
