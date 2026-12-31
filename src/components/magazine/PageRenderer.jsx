@@ -259,11 +259,13 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
   // Table of Contents
   //
   // A contents page is an index, so every line in it is a door: the folio prints the page
-  // and the line turns the book to it. It indexes the book rather than the database — a
-  // section carrying a directory states it once, with its range, instead of printing a row
-  // for every name — and it lists what is placed as well as what is written, because the
-  // three editions of the register are pages rather than articles, and a contents that
-  // omitted them would never name where the field is.
+  // and the line turns the book to it.
+  //
+  // It is built from the PAGES, not from the article records. A page is what the book
+  // actually prints — its heading, its folio, its plate — and an issue can carry pages that
+  // never had an article filed against them. An index built from the articles silently
+  // leaves those out, and a contents with a gap in it is worse than no contents at all.
+  // Read from the pages, the index can never drift from what is bound.
   if (page.layout_type === 'toc') {
     const sections = issue.sections || [];
     const season = seasonLine(issue);
@@ -273,63 +275,45 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
       women: 'The register, women',
       men: 'The register, men',
     };
-    const PLACED = ['results', 'credits', 'colophon'];
-    const placedIn = (section) => pages.filter((p) => p.section_id === section.id && PLACED.includes(p.layout_type));
-
-    const rowForPlaced = (p) => ({
-      key: p.id,
-      page: p.page_number,
-      title:
-        p.layout_type === 'results'
-          ? EDITION[p.results_cohort] || 'The register'
-          : (p.content_blocks || []).find((b) => b.type === 'heading')?.text || '',
-      teaser: p.layout_type === 'results' ? 'The edition, read live from the record' : null,
-    });
+    // The pages that are not entries: the cover, the masthead behind it, and the contents
+    // itself. A section made only of those is a section the index does not name.
+    const UNLISTED = ['cover', 'masthead', 'toc'];
 
     const contents = sections
       .map((section) => {
-        const items = articles.filter((a) => a.section_id === section.id);
-        const editorial = items.filter((a) => a.article_type !== 'profile');
-        const directory = items.filter((a) => a.article_type === 'profile');
-        const placed = placedIn(section);
-
-        const rows = [
-          ...placed.map(rowForPlaced),
-          ...editorial.map((a) => ({
-            key: a.id,
-            page: a.page_number,
-            title: a.title,
-            teaser: a.teaser,
-            writer: a.writer_credit,
-            photographer: a.photographer_credit,
-          })),
-        ]
-          .filter((row) => row.page && row.title)
+        const rows = pages
+          .filter((p) => p.section_id === section.id && !UNLISTED.includes(p.layout_type))
+          // Half of a section plate carries no name of its own: it is the other half of the
+          // opening beside it, so it is turned to by turning to its twin.
+          .filter((p) => p.layout_type !== 'chapter_divider' || p.chapter_label)
+          .map((p) => {
+            const article = articles.find((a) => a.page_number === p.page_number) || null;
+            const heading = (p.content_blocks || []).find((b) => b.type === 'heading')?.text;
+            return {
+              key: p.id,
+              page: p.page_number,
+              title:
+                p.layout_type === 'results'
+                  ? EDITION[p.results_cohort] || 'The register'
+                  : p.layout_type === 'chapter_divider'
+                    ? p.chapter_label
+                    : heading || article?.title || section.name,
+              teaser: p.layout_type === 'results' ? 'The edition, read live from the record' : article?.teaser || null,
+              writer: article?.writer_credit || null,
+              photographer: article?.photographer_credit || null,
+              opening: p.layout_type === 'chapter_divider',
+            };
+          })
           .sort((a, b) => a.page - b.page);
-
-        const folios = [
-          ...placed.map((p) => p.page_number),
-          ...items.map((a) => a.page_number),
-        ]
-          .filter(Boolean)
-          .sort((a, b) => a - b);
 
         return {
           ...section,
           rows,
-          directory,
-          directoryRow: directory.length
-            ? {
-                page: directory[0].page_number || folios[0],
-                title: `${directory.length} honorees, in full`,
-                teaser: `${section.section_type === 'profile' ? 'Grouped by field, in measured order' : 'In measured order'}`,
-              }
-            : null,
-          from: folios.length ? folios[0] : null,
-          to: folios.length ? folios[folios.length - 1] : null,
+          from: rows.length ? rows[0].page : null,
+          to: rows.length ? rows[rows.length - 1].page : null,
         };
       })
-      .filter((section) => section.rows.length || section.directory.length);
+      .filter((section) => section.rows.length);
 
     const foliosOf = (from, to) => {
       if (!from) return '';
@@ -352,8 +336,13 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
         </span>
         <span className="min-w-0 flex-1">
           <span
-            className="block text-xs font-medium leading-tight group-hover:underline decoration-1 underline-offset-2"
-            style={{ color: P.navy, textDecorationColor: `${P.copper}88` }}
+            className={`block leading-tight group-hover:underline decoration-1 underline-offset-2 ${
+              row.opening ? 'text-[10px] font-bold uppercase tracking-[0.18em]' : 'text-xs font-medium'
+            }`}
+            style={{
+              color: row.opening ? P.copper : P.navy,
+              textDecorationColor: `${P.copper}88`,
+            }}
           >
             {row.title}
           </span>
@@ -383,7 +372,7 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
     const lineRow = (row) =>
       onGoToPage ? (
         <button
-          key={row.key || row.page}
+          key={row.key}
           type="button"
           onClick={() => turnTo(row.page)}
           className="group -mx-1 flex w-full items-baseline gap-2 rounded-sm px-1 py-1.5 text-left transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -393,7 +382,7 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
           {line(row)}
         </button>
       ) : (
-        <div key={row.key || row.page} className="flex items-baseline gap-2 py-1.5">
+        <div key={row.key} className="flex items-baseline gap-2 py-1.5">
           {line(row)}
         </div>
       );
@@ -420,12 +409,11 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
                   <span className="text-[9px] font-mono" style={{ color: 'rgba(30,58,90,0.4)' }}>{foliosOf(section.from, section.to)}</span>
                 </div>
                 {section.rows.map(lineRow)}
-                {section.directoryRow && lineRow({ ...section.directoryRow, key: `${section.id}-directory` })}
               </div>
             ))}
             {contents.length === 0 && (
               <p className="text-xs text-center py-8" style={{ color: 'rgba(30,58,90,0.4)' }}>
-                Assign articles with page numbers to populate the contents.
+                This issue has no pages to index yet.
               </p>
             )}
           </div>

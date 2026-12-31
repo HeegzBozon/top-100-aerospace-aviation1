@@ -98,6 +98,11 @@ export default function Issue44() {
           </div>
 
           <div className="mt-10 sm:mt-14">
+            {issue?.cover_kicker && (
+              <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.34em] text-editorial-gold/70">
+                {issue.cover_kicker}
+              </p>
+            )}
             <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-editorial-gold">
               The Measurement
             </p>
