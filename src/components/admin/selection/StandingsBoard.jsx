@@ -6,12 +6,18 @@ import useStandingsMovement from './useStandingsMovement';
 import StandingsColumn from './StandingsColumn';
 import MobileStandingsLedger from './MobileStandingsLedger';
 import StandingDetailDialog from './StandingDetailDialog';
+import ResultsDownload from './ResultsDownload';
 
 // The standings as a board: the same pool ordered three ways, read side by side. Borda,
 // Elo and the combined hint each get their own column, so a nominee can be followed down
 // one measure without the other two standing in for it — and the whole field is on the
 // board, not a slice of itself.
-export default function StandingsBoard({ rows = [], mode = 'live', scopeKey = 'all' }) {
+export default function StandingsBoard({
+  rows = [],
+  mode = 'live',
+  scopeKey = 'all',
+  scopeLabel = 'Every open cohort',
+}) {
   const [query, setQuery] = useState('');
   // The nominee whose full reading is open, with the column it was opened from.
   const [selected, setSelected] = useState(null);
@@ -52,6 +58,9 @@ export default function StandingsBoard({ rows = [], mode = 'live', scopeKey = 'a
           {query.trim() ? `${filtered.length}/${rows.length}` : rows.length} in pool
           {sinceStamp ? ` · moved ${sinceStamp}` : ''}
         </p>
+        {/* The reading on the glass, written out as a file — the field being shown, so the
+            count on the key is the count in the sheet. */}
+        <ResultsDownload rows={filtered} mode={mode} scopeLabel={scopeLabel} />
       </div>
 
       {mode === 'internal' && (
