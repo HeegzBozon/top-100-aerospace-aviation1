@@ -562,7 +562,9 @@ function BlockRenderer({ block, lead = false }) {
     case 'kicker':
       return <p className="text-[10px] font-bold uppercase tracking-[0.3em] mb-3" style={{ color: P.gold }}>{block.text}</p>;
     case 'heading':
-      return <h2 className="font-serif text-lg sm:text-xl leading-tight mb-3" style={{ color: P.navy }}>{block.text}</h2>;
+      // A page's title is its title: set at a size a reader meets it at, not at the size
+      // of a section break inside the copy.
+      return <h2 className="font-serif text-xl sm:text-2xl leading-tight mb-3" style={{ color: P.navy }}>{block.text}</h2>;
     case 'byline':
       return (
         <p className="text-xs italic mb-4" style={{ color: P.copper }}>
