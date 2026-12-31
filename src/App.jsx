@@ -138,6 +138,7 @@ const ReferralRespond = lazy(() => import('@/pages/ReferralRespond'));
 const Inbox = lazy(() => import('@/pages/Inbox'));
 const OAuthConsent = lazy(() => import('@/pages/OAuthConsent'));
 const StarAtlasStudio = lazy(() => import('@/pages/StarAtlasStudio'));
+const Issue44 = lazy(() => import('@/pages/Issue44'));
 
 
 // Every surface is an application the machine runs: the shell draws the chrome and
@@ -260,6 +261,10 @@ const AuthenticatedApp = () => {
           articles inside them, the dispatches Fellows file, and every release note about
           the platform itself. */}
       <Route path="/newsstand" element={<Newsstand />} />
+      {/* Issue 44: the volume's measurement, read as a field rather than as a book. The
+          short address is the one public copy carries; the long one is the same surface. */}
+      <Route path="/issue-44" element={<Issue44 />} />
+      <Route path="/issue44" element={<Navigate to="/issue-44" replace />} />
       <Route path="/media-hub" element={<MediaHub />} />
       <Route path="/media-hub/:roomKey" element={<MediaRoom />} />
       {/* The App Store: micro-tools, each doing one job and handing back an artifact */}

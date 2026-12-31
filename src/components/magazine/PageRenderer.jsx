@@ -16,6 +16,7 @@ import { useReadAlong, READ_ALONG_ATTR } from '@/components/magazine/readAlong';
 import ReadAlongCursor from '@/components/magazine/ReadAlongCursor';
 import TipJar from '@/components/magazine/TipJar';
 import PanelGrid from '@/components/magazine/PanelGrid';
+import ResultsSpread from '@/components/issue44/ResultsSpread';
 
 // The blocks that make up a page's head: what pins to the top of the frame while the body
 // runs beneath it.
@@ -350,6 +351,16 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
         </div>
       </div>
     );
+  }
+
+  // The measurement, on the page.
+  //
+  // One edition of the published field, held as a spread: the head of the register in
+  // portraits and positions, the three editions switched on the page itself, and the whole
+  // register one press away. It reads live rather than being frozen into blocks, so the
+  // issue can never print an order the platform has since changed.
+  if (page.layout_type === 'results') {
+    return <ResultsSpread page={page} />;
   }
 
   // The face page of a spread: the portrait to the trim, her standing and name over it.

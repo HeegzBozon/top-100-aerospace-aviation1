@@ -24,13 +24,14 @@
         "article",
         "feature_spread",
         "profile",
+        "results",
         "chapter_divider",
         "pull_quote",
         "colophon",
         "pdf_page"
       ],
       "default": "article",
-      "description": "Page layout template. 'back_cover' is the finished closing plate, printed full bleed with no type or folio drawn over it."
+      "description": "Page layout template. 'back_cover' is the finished closing plate, printed full bleed with no type or folio drawn over it. 'results' is the published field for one edition, read live from the record rather than frozen into blocks."
     },
     "content_blocks": {
       "type": "array",
@@ -91,6 +92,15 @@
       ],
       "default": "draft",
       "description": "Mirrors the parent issue status for read access control."
+    },
+    "results_cohort": {
+      "type": "string",
+      "enum": [
+        "overall",
+        "women",
+        "men"
+      ],
+      "description": "The edition a 'results' page opens on. A reader can switch the spread to another edition; this is where it stands when it is first turned to."
     },
     "chapter_label": {
       "type": "string",
