@@ -105,16 +105,17 @@ export default function Issue44() {
               The 2026 Volume
             </h1>
             <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-editorial-cream/72 sm:text-[15px]">
-              Every Fellow named to this cycle, held in the order the field set. Three editions,
-              one register. Read it straight through, search for a name you already know, or find
-              your way in by country, by field, or by the Fellows you have kept.
+              The hundred Fellows who stand highest in this cycle, held in the order the field
+              set. Three editions, one register. Read it straight through, search for a name you
+              already know, or find your way in by country, by field, or by the Fellows you have
+              kept.
             </p>
           </div>
 
           <div className="mt-9 flex flex-wrap items-end gap-x-10 gap-y-6 border-t border-editorial-gold/25 pt-6">
-            <Figure value={loading ? '—' : meta?.overall ?? 0} label="Fellows measured" />
+            <Figure value={loading ? '—' : meta?.overall ?? 0} label="Fellows per edition" />
             <Figure value={3} label="Editions" />
-            <Figure value={loading ? '—' : meta?.countries ?? 0} label="Countries" />
+            <Figure value={loading ? '—' : meta?.countries ?? 0} label="Countries in the hundred" />
             <div className="ml-auto flex flex-wrap items-center gap-3">
               {issue && (
                 <Link
@@ -168,9 +169,9 @@ export default function Issue44() {
                 </p>
               ))}
               <p className="text-[13px] leading-[1.75] text-editorial-navy/78">
-                Three editions are published, and each is measured as its own field: the
-                women&rsquo;s edition, the men&rsquo;s edition, and the overall register that holds
-                the three together.
+                Each edition publishes its top hundred, numbered within itself. The order is one
+                reading of one field: the women and the men are that order cut by edition, never a
+                second scoring.
               </p>
             </div>
           </div>

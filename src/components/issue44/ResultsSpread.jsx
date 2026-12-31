@@ -30,7 +30,7 @@ const initials = (name) =>
 export default function ResultsSpread({ page }) {
   const fixed = page?.results_cohort || 'overall';
   const [cohort, setCohort] = useState(fixed);
-  const { editions, loading, error } = useIssueStandings();
+  const { editions, meta, loading, error } = useIssueStandings();
   const rows = (editions?.[cohort] || []).slice(0, SHOWN);
   const total = editions?.[cohort]?.length || 0;
   const copy = COHORT_COPY[cohort] || COHORT_COPY.overall;
@@ -47,7 +47,7 @@ export default function ResultsSpread({ page }) {
           </h2>
           <p className="mt-1.5 text-[9.5px] leading-snug" style={{ color: 'rgba(30,58,90,0.55)' }}>
             {copy.kicker}
-            {total ? ` · ${total} Fellows` : ''}
+            {meta?.field ? ` · drawn from ${meta.field}` : ''}
           </p>
 
           <div className="mt-3 flex gap-1">

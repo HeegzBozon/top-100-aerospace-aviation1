@@ -8,21 +8,23 @@
 
 export const COHORT_KEYS = ['overall', 'women', 'men'];
 
+// Each edition publishes a hundred places, not a pool. The order is one reading of one
+// field: the women and the men are that order cut by edition, never a second scoring.
 export const COHORT_COPY = {
   overall: {
     label: 'Overall',
-    kicker: 'The whole field',
-    note: 'Every Fellow measured this cycle, held as one field.',
+    kicker: 'The top hundred of the field',
+    note: 'The hundred Fellows who stand highest in the whole field this cycle.',
   },
   women: {
     label: 'Women',
-    kicker: "The women's edition",
-    note: 'The women named to the 2026 volume, measured together.',
+    kicker: 'The top hundred women',
+    note: 'The hundred women who stand highest, in the order the field set them.',
   },
   men: {
     label: 'Men',
-    kicker: "The men's edition",
-    note: 'The men named to the 2026 volume, measured together.',
+    kicker: 'The top hundred men',
+    note: 'The hundred men who stand highest, in the order the field set them.',
   },
 };
 
