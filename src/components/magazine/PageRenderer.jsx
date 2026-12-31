@@ -17,6 +17,7 @@ import ReadAlongCursor from '@/components/magazine/ReadAlongCursor';
 import TipJar from '@/components/magazine/TipJar';
 import PanelGrid from '@/components/magazine/PanelGrid';
 import ChapterDivider from '@/components/magazine/ChapterDivider';
+import CreditsPage from '@/components/magazine/CreditsPage';
 import ResultsSpread from '@/components/issue44/ResultsSpread';
 
 // The blocks that make up a page's head: what pins to the top of the frame while the body
@@ -283,6 +284,11 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
         </div>
       </div>
     );
+  }
+
+  // The credits plate: the people the volume owes, named once at the front of the book.
+  if (page.layout_type === 'credits') {
+    return <CreditsPage blocks={blocks} pageNumber={pageNumber} totalPages={totalPages} scrollRef={scrollRef} />;
   }
 
   // Chapter divider: a part of the book, or one region of the index opened by its own
