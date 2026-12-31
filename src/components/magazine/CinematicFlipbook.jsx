@@ -209,8 +209,7 @@ export default function CinematicFlipbook({
   }, []);
 
   // The spread standing open: the cover alone, then the pair held wide beside it. Both
-  // pages of the pair are the page being read, so both roll under the film while it plays
-  // — including the right-hand page, which a single index would have left standing still.
+  // pages of the pair are on the desk, but only one of them rolls — see rollingIndex below.
   const holdsPage = useCallback(
     (i) => i === currentPage || (currentPage > 0 && i === currentPage + 1),
     [currentPage]
