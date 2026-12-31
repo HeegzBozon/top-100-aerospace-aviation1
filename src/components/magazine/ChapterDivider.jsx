@@ -32,7 +32,7 @@ export default function ChapterDivider({ page, carries = '', side }) {
   // The right-hand half: one sentence, set in the serif, opened by a rule. Nothing else.
   if (side === 'right') {
     return (
-      <div className="relative w-full h-full flex flex-col items-start justify-center pl-9 pr-7 text-left" style={plate}>
+      <div className="relative w-full h-full overflow-hidden flex flex-col items-start justify-center pl-9 pr-7 text-left" style={plate}>
         <span aria-hidden="true" style={frame(side)} />
         <div className="relative">
           <div className="w-10 h-px mb-5 ppc-rise" style={{ background: P.copper }} />
@@ -54,7 +54,7 @@ export default function ChapterDivider({ page, carries = '', side }) {
   const alone = side !== 'left';
   return (
     <div
-      className={`relative w-full h-full flex flex-col justify-center ${alone ? 'items-center text-center px-8' : 'items-end text-right pl-8 pr-7'}`}
+      className={`relative w-full h-full overflow-hidden flex flex-col justify-center ${alone ? 'items-center text-center px-8' : 'items-end text-right pl-8 pr-7'}`}
       style={plate}
     >
       <span aria-hidden="true" style={frame(side)} />
@@ -92,6 +92,12 @@ export default function ChapterDivider({ page, carries = '', side }) {
             <span key={i} className="w-1 h-1 rounded-full" style={{ background: P.copper, opacity: 0.85 - i * 0.22 }} />
           ))}
         </div>
+        {/* Standing on its own, the plate takes the line its other half would have carried. */}
+        {alone && carries && (
+          <p className="mt-5 ppc-rise" style={{ color: `${P.cream}99`, fontSize: '0.8rem', maxWidth: '30ch', animationDelay: '0.55s' }}>
+            {carries}
+          </p>
+        )}
       </div>
     </div>
   );
