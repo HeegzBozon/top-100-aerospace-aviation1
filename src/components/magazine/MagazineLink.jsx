@@ -38,6 +38,18 @@ export default function MagazineLink({ href, className, style, children, onClick
   const holdStill = (event) => event.stopPropagation();
 
   if (destination.to) {
+    // An address may name a place on a page rather than only a page — the enquiry form at
+    // #enquire. The router moves to the path; the anchor is brought into view once the
+    // surface has had a beat to mount, so a link in the book lands on the form it promised
+    // rather than on the top of the page that holds it.
+    const anchor = destination.to.includes('#') ? destination.to.split('#')[1] : '';
+    const landOnAnchor = () => {
+      if (!anchor) return;
+      setTimeout(() => {
+        document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 160);
+    };
+
     return (
       <a
         href={destination.to}
@@ -46,6 +58,7 @@ export default function MagazineLink({ href, className, style, children, onClick
           event.stopPropagation();
           onClick?.(event);
           navigate(destination.to);
+          landOnAnchor();
         }}
         onMouseDown={holdStill}
         onTouchStart={holdStill}

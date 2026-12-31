@@ -19,6 +19,7 @@ import TipJar from '@/components/magazine/TipJar';
 import PanelGrid from '@/components/magazine/PanelGrid';
 import ChapterDivider from '@/components/magazine/ChapterDivider';
 import CreditsPage from '@/components/magazine/CreditsPage';
+import TravelNote from '@/components/magazine/TravelNote';
 import ResultsSpread from '@/components/issue44/ResultsSpread';
 
 // The blocks that make up a page's head: what pins to the top of the frame while the body
@@ -792,6 +793,11 @@ function BlockRenderer({ block, lead = false }) {
         </div>
       );
     }
+    case 'house_note':
+      // A placed line rather than editorial: the house's travel desk, set where a magazine
+      // prints a small advertisement. It is drawn in its own rule and names who is paid, so a
+      // reader always knows which of the two kinds of writing they are looking at.
+      return <TravelNote block={block} />;
     case 'image':
       // A picture set in the body is a plate, not a thumbnail: it runs to the trim of the
       // page on both sides, square-cut, and its caption sits under it in the small caps the

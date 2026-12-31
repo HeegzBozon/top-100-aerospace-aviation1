@@ -51,7 +51,8 @@
               "kicker",
               "byline",
               "signature",
-              "cta"
+              "cta",
+              "house_note"
             ]
           },
           "text": {
@@ -68,7 +69,7 @@
           },
           "attribution": {
             "type": "string",
-            "description": "The credit printed with the block. On an image it is the photographer and agency exactly as the source archive records them, e.g. 'NASA / Sam Lott'; on a pull_quote it is the speaker."
+            "description": "The credit printed with the block. On an image it is the photographer and agency exactly as the source archive records them, e.g. 'NASA / Sam Lott'; on a pull_quote it is the speaker; on a house_note it is the disclosure printed under the placement, e.g. 'In partnership with Expedia. We may earn a commission.'"
           },
           "credit_url": {
             "type": "string",
@@ -77,7 +78,7 @@
         }
       },
       "default": [],
-      "description": "Ordered content blocks for native composition. Each block is a laid-out editorial element. A 'cta' block carries its button label in text and its destination in url (an app path such as /selection-committee, or an external https address). A 'signature' block carries the name in text and the line printed beneath it in attribution. An 'image' block's attribution is its photography credit and is printed under the plate."
+      "description": "Ordered content blocks for native composition. Each block is a laid-out editorial element. A 'cta' block carries its button label in text and its destination in url (an app path such as /selection-committee, or an external https address). A 'signature' block carries the name in text and the line printed beneath it in attribution. An 'image' block's attribution is its photography credit and is printed under the plate. A 'house_note' block is a placed line rather than editorial: its caption is the small-caps label naming the partner, its text the sentence, its url the destination, and its attribution the disclosure printed beneath it \u2014 a placement is never printed without that disclosure."
     },
     "background_image_url": {
       "type": "string",
