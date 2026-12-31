@@ -17,7 +17,7 @@ export default function NextFaces({ page, pageNumber, totalPages }) {
   const rows = (editions?.[cohort] || []).slice(1, 3);
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden" style={{ background: P.navyVoid }}>
+    <div className="relative flex h-full w-full flex-col overflow-hidden" style={{ background: P.navyVoid }}>
       {loading && (
         <div className="flex flex-1 items-center justify-center">
           <Loader2 className="h-4 w-4 animate-spin" style={{ color: P.gold }} />
