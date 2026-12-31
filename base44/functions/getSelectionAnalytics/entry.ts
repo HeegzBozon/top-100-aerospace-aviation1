@@ -270,6 +270,21 @@ export default async function (req) {
       ...openDrafts.map((d) => d.nominee_ids),
     ]);
 
+    // Which editions a nominee holds, not just the one the pointer names. A Fellow can sit
+    // in a combined season and a women's edition at once, and the desk's spreadsheet is cut
+    // by edition — so the memberships travel with the row and the segment is resolved here,
+    // once, rather than being guessed from whichever pointer happens to be primary.
+    const membershipsOf = (n) => {
+      const ids = [n.season_id, ...(Array.isArray(n.season_ids) ? n.season_ids : [])].filter(Boolean);
+      return Array.from(new Set(ids.map((id) => labelById[id]).filter(Boolean)));
+    };
+    const segmentOf = (labels) => {
+      if (labels.some((label) => /women/i.test(label))) return 'women';
+      // Read after women, and only as a whole word: "women" carries "men" inside it.
+      if (labels.some((label) => /\bmen\b/i.test(label))) return 'men';
+      return null;
+    };
+
     const rows = scoped.map((n) => ({
       id: n.id,
       name: n.name,
@@ -277,6 +292,8 @@ export default async function (req) {
       company: n.company || n.organization || null,
       cohort: n.season_id || null,
       cohort_label: labelById[n.season_id] || null,
+      cohort_names: membershipsOf(n),
+      segment: segmentOf(membershipsOf(n)),
       avatar_url: n.avatar_url || n.photo_url || null,
       // The Elo column is scored from this view's marks alone, so the two readings can be
       // compared like for like. The recorded rating travels beside it for reference.
