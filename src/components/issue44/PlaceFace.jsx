@@ -4,24 +4,23 @@ import { COHORT_COPY } from '@/components/issue44/issueConfig';
 import HonoreeLink from '@/components/magazine/HonoreeLink';
 import useIssueStandings from '@/components/issue44/useIssueStandings';
 
-// The first of an edition, at the size of the page.
+// A standing, at the size of the page.
 //
-// The register is measured, so the name at its top is read live rather than frozen into
-// blocks: the book can never print a first place the platform has since changed. The page
-// holds the face, the standing and the way through to the record; the page facing it
-// carries the read.
-export default function FirstPlaceFace({ page, pageNumber, totalPages }) {
+// The register is measured, so the name a page prints is read live rather than frozen into
+// blocks: the book can never print a place the platform has since changed. One page, one
+// person — the first of an edition takes two pages, and the two who follow take a page each.
+export default function PlaceFace({ page, pageNumber, totalPages, position = 1 }) {
   const cohort = page?.results_cohort || 'overall';
   const copy = COHORT_COPY?.[cohort] || {};
   const { editions, loading, error } = useIssueStandings();
-  const first = (editions?.[cohort] || [])[0] || null;
+  const row = (editions?.[cohort] || [])[position - 1] || null;
 
   return (
     <div className="relative h-full w-full overflow-hidden" style={{ background: P.navyVoid }}>
-      {first?.avatar_url ? (
+      {row?.avatar_url ? (
         <img
-          src={first.avatar_url}
-          alt={first.name || ''}
+          src={row.avatar_url}
+          alt={row.name || ''}
           className="absolute inset-0 h-full w-full object-cover"
           style={PORTRAIT_FOCUS}
         />
@@ -57,31 +56,31 @@ export default function FirstPlaceFace({ page, pageNumber, totalPages }) {
           </div>
         )}
 
-        {!loading && !first && (
+        {!loading && !row && (
           <p className="max-w-[32ch] py-2 text-[11px] leading-relaxed" style={{ color: 'rgba(250,248,245,0.72)' }}>
             {error
               ? 'The register did not answer. It is read again on the next page.'
-              : 'This edition has no standing yet. The register is read again on the next page.'}
+              : 'This place is not yet read. The register is read live and will appear here once it does.'}
           </p>
         )}
 
-        {first && (
+        {row && (
           <>
-            <HonoreeLink nomineeId={first.id} name={first.name} className="group block w-fit">
+            <HonoreeLink nomineeId={row.id} name={row.name} className="group block w-fit">
               <h2
                 className="font-serif text-[2rem] leading-[0.95] group-hover:underline decoration-1 underline-offset-4"
                 style={{ color: P.cream, textDecorationColor: `${P.gold}88` }}
               >
-                {first.name}
+                {row.name}
               </h2>
             </HonoreeLink>
-            {(first.title || first.country) && (
+            {(row.title || row.country) && (
               <p className="mt-2 text-[10px] uppercase tracking-[0.2em]" style={{ color: 'rgba(250,248,245,0.72)' }}>
-                {[first.title, first.country].filter(Boolean).join(' \u00b7 ')}
+                {[row.title, row.country].filter(Boolean).join(' \u00b7 ')}
               </p>
             )}
             <p className="mt-3 text-[9px] font-bold uppercase tracking-[0.3em]" style={{ color: P.gold }}>
-              Position 01 of 100
+              Position {String(position).padStart(2, '0')} of 100
             </p>
           </>
         )}

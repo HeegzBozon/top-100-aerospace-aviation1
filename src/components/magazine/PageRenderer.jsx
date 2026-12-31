@@ -21,10 +21,8 @@ import ChapterDivider from '@/components/magazine/ChapterDivider';
 import CreditsPage from '@/components/magazine/CreditsPage';
 import TravelNote from '@/components/magazine/TravelNote';
 import ResultsSpread from '@/components/issue44/ResultsSpread';
-import FirstPlaceFace from '@/components/issue44/FirstPlaceFace';
+import PlaceFace from '@/components/issue44/PlaceFace';
 import FirstPlaceRecord from '@/components/issue44/FirstPlaceRecord';
-import NextFaces from '@/components/issue44/NextFaces';
-import NextRecord from '@/components/issue44/NextRecord';
 
 // The blocks that make up a page's head: what pins to the top of the frame while the body
 // runs beneath it.
@@ -335,7 +333,7 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
             const heading = (p.content_blocks || []).find((b) => b.type === 'heading')?.text;
             // A spread, an opening and a register stand on their own: they are the things a
             // reader turns to, not pages a story happens to run across.
-            const pair = p.layout_type === 'next_face' || p.layout_type === 'next_record';
+            const pair = p.layout_type === 'second_face' || p.layout_type === 'third_face';
             const spread =
               pair || p.layout_type === 'first_face' || p.layout_type === 'first_record';
             const stands =
@@ -369,7 +367,7 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
                     : heading || article?.title || section.name,
               teaser: spread
                 ? pair
-                  ? 'The two who follow the first, on one plate'
+                  ? 'The two who follow the first, a page each'
                   : 'The top of the register, in a face and a page'
                 : p.layout_type === 'results'
                   ? 'The edition, read live from the record'
@@ -589,7 +587,7 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
   // way through to the record on the page facing it. Both halves read the register live,
   // keyed by results_cohort, so neither can print a first place the platform has changed.
   if (page.layout_type === 'first_face') {
-    return <FirstPlaceFace page={page} pageNumber={pageNumber} totalPages={totalPages} />;
+    return <PlaceFace page={page} pageNumber={pageNumber} totalPages={totalPages} position={1} />;
   }
 
   if (page.layout_type === 'first_record') {
@@ -603,20 +601,13 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
     );
   }
 
-  // The two who follow the first, on a spread they share — also read live.
-  if (page.layout_type === 'next_face') {
-    return <NextFaces page={page} pageNumber={pageNumber} totalPages={totalPages} />;
+  // The two who follow the first take a page each, side by side — also read live.
+  if (page.layout_type === 'second_face') {
+    return <PlaceFace page={page} pageNumber={pageNumber} totalPages={totalPages} position={2} />;
   }
 
-  if (page.layout_type === 'next_record') {
-    return (
-      <NextRecord
-        page={page}
-        pageNumber={pageNumber}
-        totalPages={totalPages}
-        scrollRef={scrollRef}
-      />
-    );
+  if (page.layout_type === 'third_face') {
+    return <PlaceFace page={page} pageNumber={pageNumber} totalPages={totalPages} position={3} />;
   }
 
   // The face page of a spread: the portrait to the trim, her standing and name over it.
