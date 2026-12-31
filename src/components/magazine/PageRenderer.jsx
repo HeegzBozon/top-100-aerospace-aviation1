@@ -16,6 +16,7 @@ import { useReadAlong, READ_ALONG_ATTR } from '@/components/magazine/readAlong';
 import ReadAlongCursor from '@/components/magazine/ReadAlongCursor';
 import TipJar from '@/components/magazine/TipJar';
 import PanelGrid from '@/components/magazine/PanelGrid';
+import ChapterDivider from '@/components/magazine/ChapterDivider';
 import ResultsSpread from '@/components/issue44/ResultsSpread';
 
 // The blocks that make up a page's head: what pins to the top of the frame while the body
@@ -288,53 +289,7 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
   // line — what the opening carries, stated before a reader turns into it.
   if (page.layout_type === 'chapter_divider') {
     const carries = blocks[0]?.type === 'body' ? blocks[0].text : '';
-    // A section opens on a spread, not on a page: the two halves are set as one plate across
-    // the gutter — the number and the name on the left, the line that opens the part on the
-    // right. Turned to on its own (the glass reader, or a divider whose mate was removed) it
-    // still stands as the single centred plate it always was.
-    if (side === 'left') {
-      return (
-        <div className="relative w-full h-full flex flex-col items-end justify-center pl-8 pr-5 text-right" style={{ background: P.navy }}>
-          {page.chapter_number != null && (
-            <span className="font-serif text-5xl sm:text-6xl leading-none mb-3 ppc-rise" style={{ color: P.gold, opacity: 0.42 }}>
-              {String(page.chapter_number).padStart(2, '0')}
-            </span>
-          )}
-          <div className="w-10 h-px mb-3 ppc-rise" style={{ background: P.gold, animationDelay: '0.2s' }} />
-          <h2 className="font-serif text-2xl sm:text-3xl leading-tight ppc-rise" style={{ color: P.cream, animationDelay: '0.3s' }}>
-            {page.chapter_label || 'Chapter'}
-          </h2>
-        </div>
-      );
-    }
-    if (side === 'right') {
-      return (
-        <div className="relative w-full h-full flex flex-col items-start justify-center pl-5 pr-8 text-left" style={{ background: P.navy }}>
-          {carries && (
-            <p className="max-w-[26ch] text-sm leading-relaxed ppc-rise" style={{ color: 'rgba(250,248,245,0.72)' }}>
-              {carries}
-            </p>
-          )}
-          <div className="mt-4 h-px w-16 ppc-rise" style={{ background: `${P.gold}88`, animationDelay: '0.25s' }} />
-        </div>
-      );
-    }
-    return (
-      <div className="relative w-full h-full flex flex-col items-center justify-center p-8 text-center" style={{ background: P.navy }}>
-        {page.chapter_number != null && (
-          <span className="font-serif text-4xl sm:text-5xl mb-2 ppc-rise" style={{ color: P.gold, opacity: 0.45 }}>{String(page.chapter_number).padStart(2, '0')}</span>
-        )}
-        <div className="w-10 h-px my-3 ppc-rise" style={{ background: P.gold, animationDelay: '0.2s' }} />
-        <h2 className="font-serif text-2xl sm:text-3xl ppc-rise" style={{ color: P.cream, animationDelay: '0.3s' }}>
-          {page.chapter_label || 'Chapter'}
-        </h2>
-        {carries && (
-          <p className="text-[11px] mt-3 ppc-rise" style={{ color: 'rgba(250,248,245,0.6)', animationDelay: '0.45s' }}>
-            {carries}
-          </p>
-        )}
-      </div>
-    );
+    return <ChapterDivider page={page} carries={carries} side={side} />;
   }
 
   // Pull quote: her voice at the size of the paper. When the page carries the read as

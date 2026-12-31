@@ -1,0 +1,98 @@
+import { MAGAZINE_PALETTE as P } from '@/components/magazine/magazineConfig';
+
+// A section opens on a plate, not on a page: a deep navy field lit from above, a fine
+// printed tooth over it, one hairline frame and one number. The spread is set as a single
+// plate across the gutter — the number and the name on the left, the line that opens the
+// part on the right — so the frame is drawn open on the edge that meets its other half and
+// closes only when a half is turned to on its own.
+const WORDS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+
+const plate = {
+  backgroundImage:
+    `radial-gradient(${P.cream}0d 1px, transparent 1.3px), ` +
+    `radial-gradient(118% 84% at 50% 0%, ${P.navy} 0%, ${P.navyVoid} 76%)`,
+  backgroundSize: '19px 19px, auto',
+};
+
+const frame = (side) => ({
+  position: 'absolute',
+  inset: 15,
+  borderTop: `1px solid ${P.gold}30`,
+  borderBottom: `1px solid ${P.gold}30`,
+  borderLeft: side === 'right' ? 'none' : `1px solid ${P.gold}30`,
+  borderRight: side === 'left' ? 'none' : `1px solid ${P.gold}30`,
+  pointerEvents: 'none',
+});
+
+export default function ChapterDivider({ page, carries = '', side }) {
+  const num = page.chapter_number != null ? String(page.chapter_number).padStart(2, '0') : null;
+  const word = page.chapter_number != null ? (WORDS[page.chapter_number - 1] || num) : null;
+  const label = page.chapter_label || 'Chapter';
+
+  // The right-hand half: one sentence, set in the serif, opened by a rule. Nothing else.
+  if (side === 'right') {
+    return (
+      <div className="relative w-full h-full flex flex-col items-start justify-center pl-9 pr-7 text-left" style={plate}>
+        <span aria-hidden="true" style={frame(side)} />
+        <div className="relative">
+          <div className="w-10 h-px mb-5 ppc-rise" style={{ background: P.copper }} />
+          {carries && (
+            <p
+              className="font-serif leading-[1.5] ppc-rise"
+              style={{ color: `${P.cream}d9`, fontSize: 'clamp(0.95rem, 2.6vw, 1.22rem)', maxWidth: '24ch', animationDelay: '0.15s' }}
+            >
+              {carries}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // The left-hand half, and the plate as it stands alone: the number behind, the name in
+  // front, and three struck dots under it — the only ornament a section plate needs.
+  const alone = side !== 'left';
+  return (
+    <div
+      className={`relative w-full h-full flex flex-col justify-center ${alone ? 'items-center text-center px-8' : 'items-end text-right pl-8 pr-7'}`}
+      style={plate}
+    >
+      <span aria-hidden="true" style={frame(side)} />
+      {num && (
+        <span
+          aria-hidden="true"
+          className="absolute font-serif select-none pointer-events-none leading-none"
+          style={{
+            color: `${P.gold}10`,
+            fontSize: 'clamp(6rem, 26vw, 11rem)',
+            right: alone ? 'auto' : 2,
+            left: alone ? '50%' : 'auto',
+            top: '50%',
+            transform: alone ? 'translate(-50%, -50%)' : 'translateY(-50%)',
+          }}
+        >
+          {num}
+        </span>
+      )}
+      <div className="relative">
+        {word && (
+          <p className="text-[9px] font-bold uppercase tracking-[0.44em] mb-4 ppc-rise" style={{ color: P.gold }}>
+            Section {word}
+          </p>
+        )}
+        <div className={`w-8 h-px mb-4 ppc-rise ${alone ? 'mx-auto' : 'ml-auto'}`} style={{ background: P.copper, animationDelay: '0.15s' }} />
+        <h2
+          className="font-serif leading-[1.06] ppc-rise"
+          style={{ color: P.cream, fontSize: 'clamp(1.6rem, 5.4vw, 2.7rem)', animationDelay: '0.25s' }}
+        >
+          {label}
+        </h2>
+        <div className={`mt-6 flex gap-1.5 ppc-rise ${alone ? 'justify-center' : 'justify-end'}`} style={{ animationDelay: '0.4s' }}>
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="w-1 h-1 rounded-full" style={{ background: P.copper, opacity: 0.85 - i * 0.22 }} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
