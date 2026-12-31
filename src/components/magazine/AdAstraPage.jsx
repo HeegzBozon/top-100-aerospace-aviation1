@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { MAGAZINE_PALETTE as P } from '@/components/magazine/magazineConfig';
+import { seasonLine } from '@/components/magazine/issueBranding';
 import MagazineLink, { resolveDestination } from '@/components/magazine/MagazineLink';
 import { PAGE_SCROLL_ATTR } from '@/components/magazine/pageTeleprompter';
 
@@ -264,6 +265,14 @@ export default function AdAstraPage({
             >
               TOP 100 Aerospace &amp; Aviation · {issue.title}
             </p>
+            {seasonLine(issue) && (
+              <p
+                className="mt-1 text-[9px] font-bold uppercase tracking-[0.2em]"
+                style={{ color: P.copper }}
+              >
+                {seasonLine(issue)}
+              </p>
+            )}
           </section>
         </div>
       </div>

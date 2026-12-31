@@ -37,14 +37,19 @@ function PlateArt({ imageUrl, side }) {
         alt=""
         aria-hidden="true"
         className="absolute inset-0 h-full w-full object-cover"
-        style={{ objectPosition: side === 'right' ? 'right center' : 'left center' }}
+        style={{
+          objectPosition:
+            side === 'right' ? 'right center' : side === 'left' ? 'left center' : 'center',
+        }}
       />
+      {/* The plate's own navy over its art: enough to seat the number and the name, light
+          enough that the picture still reads as a picture rather than as a dark rectangle. */}
       <span
         aria-hidden="true"
         className="absolute inset-0"
         style={{
           background:
-            `linear-gradient(180deg, ${P.navyVoid}f2 0%, ${P.navyVoid}c4 46%, ${P.navyVoid}f7 100%)`,
+            `linear-gradient(180deg, ${P.navyVoid}cc 0%, ${P.navyVoid}9e 46%, ${P.navyVoid}e6 100%)`,
         }}
       />
     </>

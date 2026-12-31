@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import IssueExportButtons from '@/components/magazine/IssueExportButtons';
 import PreviewLink from '@/components/magazine/PreviewLink';
+import { issueReaderPath } from '@/components/magazine/issueAddress';
 import PromotionCopyStudio from '@/components/magazine/promotion/PromotionCopyStudio';
 import { Link } from 'react-router-dom';
 import { Check, AlertCircle, Eye, Send, ArrowUpRight, RotateCcw } from 'lucide-react';
@@ -35,7 +36,7 @@ export default function PreviewPublish({ issue, articles, pages, onPublish, onUn
     { label: 'Reserved placeholders acknowledged', ok: true, detail: `${readiness.reservedPlaceholders.length} reserved article(s)` },
   ].filter((c) => c.show !== false);
 
-  const readerUrl = `/magazine/${issue.id}`;
+  const readerUrl = issueReaderPath(issue);
 
   return (
     <div className="max-w-2xl space-y-6">

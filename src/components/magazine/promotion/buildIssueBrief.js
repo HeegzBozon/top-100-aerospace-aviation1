@@ -4,6 +4,8 @@
 // the generator is allowed to use, which is what keeps the article, the two posts, the
 // email and the two captions telling the same story with the same numbers.
 
+import { issueReaderPath } from '@/components/magazine/issueAddress';
+
 const clean = (value) => String(value || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
 const clip = (value, max) => {
@@ -30,7 +32,7 @@ export const buildIssueBrief = ({ issue, articles = [], pages = [] }) => {
 
   if (issue.id) {
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    lines.push(`Reader link — ${origin}/magazine/${issue.id}`);
+    lines.push(`Reader link — ${origin}${issueReaderPath(issue)}`);
   }
 
   const sections = (issue.sections || []).map((section) => clean(section.name)).filter(Boolean);

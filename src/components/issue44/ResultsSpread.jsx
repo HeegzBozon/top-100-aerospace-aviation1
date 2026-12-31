@@ -96,7 +96,7 @@ export default function ResultsSpread({ page }) {
 
       <div className="flex-none px-5 pb-3 pt-2" style={{ borderTop: `1px solid ${P.gold}2E` }}>
         <Link
-          to={`/issue-44?edition=${cohort}`}
+          to={`/Top100AerospaceAviation2026/field?edition=${cohort}`}
           className="flex items-center justify-between rounded-[2px] px-3 py-2 text-[8px] font-bold uppercase tracking-[0.16em] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ background: P.copper, color: P.cream, outlineColor: P.navy }}
         >

@@ -281,6 +281,12 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
 
     const contents = sections
       .map((section) => {
+        // A page that never had an article filed against it still belongs to the hand that
+        // wrote the run it sits in, so the credit is read from the section rather than left
+        // blank on the middle pages of a letter.
+        const sectionWriter =
+          articles.find((a) => a.section_id === section.id && a.writer_credit)?.writer_credit || null;
+
         const rows = pages
           .filter((p) => p.section_id === section.id && !UNLISTED.includes(p.layout_type))
           // Half of a section plate carries no name of its own: it is the other half of the
@@ -299,7 +305,9 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
                     ? p.chapter_label
                     : heading || article?.title || section.name,
               teaser: p.layout_type === 'results' ? 'The edition, read live from the record' : article?.teaser || null,
-              writer: article?.writer_credit || null,
+              // A portrait page is about its subject, not by them: the byline belongs to
+              // the article beside it, so it is never printed under her own name.
+              writer: p.layout_type === 'profile' ? null : article?.writer_credit || sectionWriter,
               photographer: article?.photographer_credit || null,
               opening: p.layout_type === 'chapter_divider',
             };
