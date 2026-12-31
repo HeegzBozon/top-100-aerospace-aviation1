@@ -27,6 +27,8 @@
         "results",
         "first_face",
         "first_record",
+        "next_face",
+        "next_record",
         "chapter_divider",
         "pull_quote",
         "colophon",
@@ -34,7 +36,7 @@
         "pdf_page"
       ],
       "default": "article",
-      "description": "Page layout template. 'back_cover' is the finished closing plate, printed full bleed with no type or folio drawn over it. 'results' is the published field for one edition, read live from the record rather than frozen into blocks. 'first_face' and 'first_record' are the two halves of an edition's first-place spread, also read live: the face page beside the page that carries the standing, both keyed by results_cohort. 'credits' is the acknowledgment plate: the first heading is its title, every body before the next heading is its opening, and each heading after it opens a group whose body holds one name per line."
+      "description": "Page layout template. 'back_cover' is the finished closing plate, printed full bleed with no type or folio drawn over it. 'results' is the published field for one edition, read live from the record rather than frozen into blocks. 'first_face' and 'first_record' are the two halves of an edition's first-place spread, also read live: the face page beside the page that carries the standing, both keyed by results_cohort. 'next_face' and 'next_record' are the spread shared by the second and third of an edition, read live the same way. 'credits' is the acknowledgment plate: the first heading is its title, every body before the next heading is its opening, and each heading after it opens a group whose body holds one name per line."
     },
     "content_blocks": {
       "type": "array",

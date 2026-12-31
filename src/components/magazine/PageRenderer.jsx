@@ -23,6 +23,8 @@ import TravelNote from '@/components/magazine/TravelNote';
 import ResultsSpread from '@/components/issue44/ResultsSpread';
 import FirstPlaceFace from '@/components/issue44/FirstPlaceFace';
 import FirstPlaceRecord from '@/components/issue44/FirstPlaceRecord';
+import NextFaces from '@/components/issue44/NextFaces';
+import NextRecord from '@/components/issue44/NextRecord';
 
 // The blocks that make up a page's head: what pins to the top of the frame while the body
 // runs beneath it.
@@ -292,6 +294,11 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
       women: 'First, women',
       men: 'First, men',
     };
+    const NEXT_LABEL = {
+      overall: 'Second and third, overall',
+      women: 'Second and third, women',
+      men: 'Second and third, men',
+    };
     // The pages that are not entries: the cover, the masthead behind it, and the contents
     // itself. A section made only of those is a section the index does not name.
     const UNLISTED = ['cover', 'masthead', 'toc'];
@@ -328,7 +335,9 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
             const heading = (p.content_blocks || []).find((b) => b.type === 'heading')?.text;
             // A spread, an opening and a register stand on their own: they are the things a
             // reader turns to, not pages a story happens to run across.
-            const spread = p.layout_type === 'first_face' || p.layout_type === 'first_record';
+            const pair = p.layout_type === 'next_face' || p.layout_type === 'next_record';
+            const spread =
+              pair || p.layout_type === 'first_face' || p.layout_type === 'first_record';
             const stands =
               spread || p.layout_type === 'chapter_divider' || p.layout_type === 'results';
             const article = stands ? null : articleAt(p.page_number);
@@ -336,7 +345,7 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
             // What a run is filed under: the spread it belongs to, the article that opened
             // it, or the page itself when nothing was ever filed against it.
             const key = spread
-              ? `first:${p.results_cohort || 'overall'}`
+              ? `${pair ? 'next' : 'first'}:${p.results_cohort || 'overall'}`
               : stands || !article
                 ? `p:${p.id}`
                 : `a:${article.id}`;
@@ -352,14 +361,16 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
               from: p.page_number,
               to: p.page_number,
               title: spread
-                ? FIRST_LABEL[p.results_cohort || 'overall']
+                ? (pair ? NEXT_LABEL : FIRST_LABEL)[p.results_cohort || 'overall']
                 : p.layout_type === 'results'
                   ? EDITION[p.results_cohort] || 'The register'
                   : p.layout_type === 'chapter_divider'
                     ? p.chapter_label
                     : heading || article?.title || section.name,
               teaser: spread
-                ? 'The top of the register, in a face and a page'
+                ? pair
+                  ? 'The two who follow the first, on one plate'
+                  : 'The top of the register, in a face and a page'
                 : p.layout_type === 'results'
                   ? 'The edition, read live from the record'
                   : article?.teaser || null,
@@ -584,6 +595,22 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
   if (page.layout_type === 'first_record') {
     return (
       <FirstPlaceRecord
+        page={page}
+        pageNumber={pageNumber}
+        totalPages={totalPages}
+        scrollRef={scrollRef}
+      />
+    );
+  }
+
+  // The two who follow the first, on a spread they share — also read live.
+  if (page.layout_type === 'next_face') {
+    return <NextFaces page={page} pageNumber={pageNumber} totalPages={totalPages} />;
+  }
+
+  if (page.layout_type === 'next_record') {
+    return (
+      <NextRecord
         page={page}
         pageNumber={pageNumber}
         totalPages={totalPages}
