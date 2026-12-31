@@ -25,6 +25,8 @@
         "feature_spread",
         "profile",
         "results",
+        "first_face",
+        "first_record",
         "chapter_divider",
         "pull_quote",
         "colophon",
@@ -32,7 +34,7 @@
         "pdf_page"
       ],
       "default": "article",
-      "description": "Page layout template. 'back_cover' is the finished closing plate, printed full bleed with no type or folio drawn over it. 'results' is the published field for one edition, read live from the record rather than frozen into blocks. 'credits' is the acknowledgment plate: the first heading is its title, every body before the next heading is its opening, and each heading after it opens a group whose body holds one name per line."
+      "description": "Page layout template. 'back_cover' is the finished closing plate, printed full bleed with no type or folio drawn over it. 'results' is the published field for one edition, read live from the record rather than frozen into blocks. 'first_face' and 'first_record' are the two halves of an edition's first-place spread, also read live: the face page beside the page that carries the standing, both keyed by results_cohort. 'credits' is the acknowledgment plate: the first heading is its title, every body before the next heading is its opening, and each heading after it opens a group whose body holds one name per line."
     },
     "content_blocks": {
       "type": "array",
@@ -96,6 +98,10 @@
       "type": "string",
       "description": "Linked MagazineArticle when this page renders an article."
     },
+    "nominee_id": {
+      "type": "string",
+      "description": "The Fellow this page is about, when the page carries a face rather than a filed article. Takes precedence over the article's nominee link."
+    },
     "pdf_page_image_url": {
       "type": "string",
       "description": "Rendered page image for PDF assembly mode (if pre-rendered)."
@@ -116,7 +122,7 @@
         "women",
         "men"
       ],
-      "description": "The edition a 'results' page opens on. A reader can switch the spread to another edition; this is where it stands when it is first turned to."
+      "description": "The edition a 'results' or first-place page prints. A reader can switch a register spread to another edition; a first-place spread is read for the one it names."
     },
     "chapter_label": {
       "type": "string",

@@ -21,6 +21,8 @@ import ChapterDivider from '@/components/magazine/ChapterDivider';
 import CreditsPage from '@/components/magazine/CreditsPage';
 import TravelNote from '@/components/magazine/TravelNote';
 import ResultsSpread from '@/components/issue44/ResultsSpread';
+import FirstPlaceFace from '@/components/issue44/FirstPlaceFace';
+import FirstPlaceRecord from '@/components/issue44/FirstPlaceRecord';
 
 // The blocks that make up a page's head: what pins to the top of the frame while the body
 // runs beneath it.
@@ -285,6 +287,11 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
       women: 'The register, women',
       men: 'The register, men',
     };
+    const FIRST_LABEL = {
+      overall: 'First, overall',
+      women: 'First, women',
+      men: 'First, men',
+    };
     // The pages that are not entries: the cover, the masthead behind it, and the contents
     // itself. A section made only of those is a section the index does not name.
     const UNLISTED = ['cover', 'masthead', 'toc'];
@@ -297,38 +304,78 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
         const sectionWriter =
           articles.find((a) => a.section_id === section.id && a.writer_credit)?.writer_credit || null;
 
-        const rows = pages
+        // The articles filed against this section, and the one a page belongs to: the last
+        // filed at or before its folio. A letter that runs across four pages is one story,
+        // and one line in the index, not four.
+        const filed = articles.filter(
+          (a) => a.section_id === section.id && typeof a.page_number === 'number'
+        );
+        const articleAt = (n) =>
+          filed.reduce(
+            (best, a) => (a.page_number <= n && (!best || a.page_number > best.page_number) ? a : best),
+            null
+          );
+
+        const rows = [];
+        pages
           .filter((p) => p.section_id === section.id && !UNLISTED.includes(p.layout_type))
           // Half of a section plate carries no name of its own: it is the other half of the
           // opening beside it, so it is turned to by turning to its twin.
           .filter((p) => p.layout_type !== 'chapter_divider' || p.chapter_label)
-          .map((p) => {
-            const article = articles.find((a) => a.page_number === p.page_number) || null;
+          .slice()
+          .sort((a, b) => a.page_number - b.page_number)
+          .forEach((p) => {
             const heading = (p.content_blocks || []).find((b) => b.type === 'heading')?.text;
-            return {
-              key: p.id,
-              page: p.page_number,
-              title:
-                p.layout_type === 'results'
+            // A spread, an opening and a register stand on their own: they are the things a
+            // reader turns to, not pages a story happens to run across.
+            const spread = p.layout_type === 'first_face' || p.layout_type === 'first_record';
+            const stands =
+              spread || p.layout_type === 'chapter_divider' || p.layout_type === 'results';
+            const article = stands ? null : articleAt(p.page_number);
+
+            // What a run is filed under: the spread it belongs to, the article that opened
+            // it, or the page itself when nothing was ever filed against it.
+            const key = spread
+              ? `first:${p.results_cohort || 'overall'}`
+              : stands || !article
+                ? `p:${p.id}`
+                : `a:${article.id}`;
+
+            const last = rows[rows.length - 1];
+            if (last && last.key === key) {
+              last.to = p.page_number;
+              return;
+            }
+
+            rows.push({
+              key,
+              from: p.page_number,
+              to: p.page_number,
+              title: spread
+                ? FIRST_LABEL[p.results_cohort || 'overall']
+                : p.layout_type === 'results'
                   ? EDITION[p.results_cohort] || 'The register'
                   : p.layout_type === 'chapter_divider'
                     ? p.chapter_label
                     : heading || article?.title || section.name,
-              teaser: p.layout_type === 'results' ? 'The edition, read live from the record' : article?.teaser || null,
+              teaser: spread
+                ? 'The top of the register, in a face and a page'
+                : p.layout_type === 'results'
+                  ? 'The edition, read live from the record'
+                  : article?.teaser || null,
               // A portrait page is about its subject, not by them: the byline belongs to
               // the article beside it, so it is never printed under her own name.
               writer: p.layout_type === 'profile' ? null : article?.writer_credit || sectionWriter,
               photographer: article?.photographer_credit || null,
               opening: p.layout_type === 'chapter_divider',
-            };
-          })
-          .sort((a, b) => a.page - b.page);
+            });
+          });
 
         return {
           ...section,
           rows,
-          from: rows.length ? rows[0].page : null,
-          to: rows.length ? rows[rows.length - 1].page : null,
+          from: rows.length ? rows[0].from : null,
+          to: rows.length ? rows[rows.length - 1].to : null,
         };
       })
       .filter((section) => section.rows.length);
@@ -349,8 +396,8 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
 
     const line = (row) => (
       <>
-        <span className="w-6 flex-shrink-0 text-right text-[10px] font-mono" style={{ color: P.gold }}>
-          {String(row.page).padStart(2, '0')}
+        <span className="w-12 flex-shrink-0 text-right text-[10px] font-mono" style={{ color: P.gold }}>
+          {foliosOf(row.from, row.to)}
         </span>
         <span className="min-w-0 flex-1">
           <span
@@ -392,10 +439,10 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
         <button
           key={row.key}
           type="button"
-          onClick={() => turnTo(row.page)}
+          onClick={() => turnTo(row.from)}
           className="group -mx-1 flex w-full items-baseline gap-2 rounded-sm px-1 py-1.5 text-left transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ outlineColor: P.copper }}
-          aria-label={`Turn to page ${row.page}: ${row.title}`}
+          aria-label={`Turn to page ${row.from}: ${row.title}`}
         >
           {line(row)}
         </button>
@@ -525,6 +572,24 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
   // issue can never print an order the platform has since changed.
   if (page.layout_type === 'results') {
     return <ResultsSpread page={page} />;
+  }
+
+  // The first of an edition, held as a spread: the face on one page, the standing and the
+  // way through to the record on the page facing it. Both halves read the register live,
+  // keyed by results_cohort, so neither can print a first place the platform has changed.
+  if (page.layout_type === 'first_face') {
+    return <FirstPlaceFace page={page} pageNumber={pageNumber} totalPages={totalPages} />;
+  }
+
+  if (page.layout_type === 'first_record') {
+    return (
+      <FirstPlaceRecord
+        page={page}
+        pageNumber={pageNumber}
+        totalPages={totalPages}
+        scrollRef={scrollRef}
+      />
+    );
   }
 
   // The face page of a spread: the portrait to the trim, her standing and name over it.

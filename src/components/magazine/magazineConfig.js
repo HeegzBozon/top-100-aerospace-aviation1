@@ -55,6 +55,8 @@ export const PAGE_LAYOUTS = [
   { key: 'feature_spread', label: 'Feature Spread', description: 'Full-bleed feature with image' },
   { key: 'profile', label: 'Profile', description: 'Profile portrait page' },
   { key: 'results', label: 'Results Board', description: 'The published field for one edition, read live, with the whole register one press away' },
+  { key: 'first_face', label: 'First Place — Face', description: 'The first of one edition, in a portrait to the trim, read live' },
+  { key: 'first_record', label: 'First Place — Record', description: 'The page facing the face: the standing, the field, and the way to the record' },
   { key: 'chapter_divider', label: 'Chapter Divider', description: 'Section break with chapter label' },
   { key: 'pull_quote', label: 'Pull Quote', description: 'Full-bleed breakaway quote' },
   { key: 'colophon', label: 'Ad Astra', description: 'Closing page' },
