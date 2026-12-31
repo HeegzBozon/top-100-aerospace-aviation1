@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { chooseWomenIssue } from '@/components/magazine/womenEdition';
+import { issueReaderPath } from '@/components/magazine/issueAddress';
 import {
   ISSUE_STATUS_LABELS,
   byDateDesc,
@@ -125,7 +126,7 @@ export default function useNewsstand() {
         foot: volume.volume,
         meta: issue ? ISSUE_STATUS_LABELS[issue.status] || '' : '',
         cover: issue?.cover_image_url || (volume.livePath ? stock.edition?.cover_image_url : '') || '',
-        to: isBound(issue) ? `/magazine/${issue.id}` : volume.livePath || volume.path,
+        to: isBound(issue) ? issueReaderPath(issue) : volume.livePath || volume.path,
       };
     });
 

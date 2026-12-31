@@ -6,6 +6,15 @@ import {
   listPool as listScopePool,
   readBallotMeasurement,
 } from '../../shared/ballotMeasurement.ts';
+import {
+  eloFromMarks,
+  listMarks,
+  listSavedBallots,
+  membershipsOf,
+  scoreStandings,
+  segmentOf,
+  tallyBorda,
+} from '../../shared/selectionReading.ts';
 
 // Selection analytics, across every cohort at once, read-only. The ladder it reports is the
 // named one from shared/votingProgress.ts, so the desk reads the same marks as the ballot.
@@ -20,54 +29,17 @@ import {
 
 const VOTABLE = ['active', 'approved', 'winner', 'finalist'];
 
-function normalise(values) {
-  const nums = values.filter((v) => typeof v === 'number' && Number.isFinite(v));
-  if (!nums.length) return { min: 0, max: 0 };
-  return { min: Math.min(...nums), max: Math.max(...nums) };
-}
-
 // The pool itself is read through shared/ballotMeasurement.ts — the committee's monitor
 // reads the same records with the same membership rule, so the two desks scale their marks
 // against one field.
 
-// Saved ballots, read to their end so the ledger can name every voter who cast one.
-async function listSavedBallots(service, seasonQuery) {
-  const all = [];
-  let cursor = null;
-  let rounds = 0;
-  while (rounds !== 25) {
-    rounds += 1;
-    const options = { sort: '-created_date', limit: 200 };
-    if (cursor) options.cursor = cursor;
-    const page = await service.entities.RankedVote.filter(seasonQuery, options).catch(() => null);
-    const items = page?.items || (Array.isArray(page) ? page : []);
-    all.push(...items);
-    if (!page?.has_more || !page?.next_cursor) break;
-    cursor = page.next_cursor;
-  }
-  return all;
-}
+// Saved ballots are read by shared/selectionReading.ts, so the monitor and the published
+// issue tally one set of lists rather than two.
 
 const voterKey = (email, seasonId) => `${String(email || '').trim().toLowerCase()}|${seasonId}`;
 
-// Every mark in the view, not a page of them. The baseline below is recomputed from the
-// whole set, and a capped slice would score a different field than the one being watched.
-async function listMarks(service, query) {
-  const all = [];
-  let cursor = null;
-  let rounds = 0;
-  while (rounds !== 8) {
-    rounds += 1;
-    const options = { sort: '-created_date', limit: 500 };
-    if (cursor) options.cursor = cursor;
-    const page = await service.entities.PairwiseVote.filter(query, options).catch(() => null);
-    const items = page?.items || (Array.isArray(page) ? page : []);
-    all.push(...items);
-    if (!page?.has_more || !page?.next_cursor) break;
-    cursor = page.next_cursor;
-  }
-  return all;
-}
+// Every mark in the view, read by shared/selectionReading.ts: the baseline is recomputed
+// from the whole set there, and both desks read the same set.
 
 // Every Fellow's Manifest, read to its end. A Manifest is not a ballot: it is the order a
 // Fellow keeps, saved as they build it, and it is counted here so a quiet Crosscheck ledger
@@ -89,35 +61,8 @@ async function listManifests(service) {
   return all;
 }
 
-// Elo recomputed from the marks of one view alone, oldest first, everyone starting level.
-// It is a reading, never a write: the internal view is the operator's own baseline, and
-// no figure from it reaches a Fellow's record, a ladder, or a published number.
-function eloFromMarks(marks) {
-  const order = [...marks].sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
-  const ratings = new Map();
-  const tally = new Map();
-  const current = (id) => (ratings.has(id) ? ratings.get(id) : 1200);
-  const bump = (id, won) => {
-    const row = tally.get(id) || { wins: 0, losses: 0, appearances: 0 };
-    row.appearances += 1;
-    won ? (row.wins += 1) : (row.losses += 1);
-    tally.set(id, row);
-  };
-  order.forEach((m) => {
-    const w = m.winner_nominee_id;
-    const l = m.loser_nominee_id;
-    if (!w || !l) return;
-    const rw = current(w);
-    const rl = current(l);
-    const expected = 1 / (1 + Math.pow(10, (rl - rw) / 400));
-    const delta = Math.round(24 * (1 - expected));
-    ratings.set(w, rw + delta);
-    ratings.set(l, rl - delta);
-    bump(w, true);
-    bump(l, false);
-  });
-  return { ratings, tally };
-}
+// Elo is recomputed by shared/selectionReading.ts. It is a reading, never a write: no
+// figure from it reaches a Fellow's record, a ladder, or a published number.
 
 export default async function (req) {
   try {
@@ -254,22 +199,18 @@ export default async function (req) {
     // projection is tallied here from the ballots in hand — the ones cast and the ones
     // seeded from nominations, read as if cast. A draft is never a vote: nothing below is
     // written anywhere, and no projection reaches a Fellow's surface or a published figure.
-    const tallyBorda = (lists) => {
-      const scores = new Map();
-      lists.forEach((list) => {
-        (Array.isArray(list) ? list : []).forEach((id, index) => {
-          const points = Math.max(0, 100 - index);
-          if (points > 0) scores.set(id, (scores.get(id) || 0) + points);
-        });
-      });
-      return scores;
-    };
     const castBorda = tallyBorda(ballots.map((b) => b.ballot));
     const projectedBorda = tallyBorda([
       ...ballots.map((b) => b.ballot),
       ...openDrafts.map((d) => d.nominee_ids),
     ]);
 
+    // Which editions a nominee holds, not just the one the pointer names. A Fellow can sit
+    // in a combined season and a women's edition at once, and the desk's spreadsheet is cut
+    // by edition — so the memberships travel with the row and the segment is resolved here,
+    // once, rather than being guessed from whichever pointer happens to be primary.
+    // Memberships and segments are resolved by shared/selectionReading.ts from this same
+    // label map, so a row is cut into an edition identically on both desks.
     const rows = scoped.map((n) => ({
       id: n.id,
       name: n.name,
@@ -277,6 +218,8 @@ export default async function (req) {
       company: n.company || n.organization || null,
       cohort: n.season_id || null,
       cohort_label: labelById[n.season_id] || null,
+      cohort_names: membershipsOf(n, labelById),
+      segment: segmentOf(membershipsOf(n, labelById)),
       avatar_url: n.avatar_url || n.photo_url || null,
       // The Elo column is scored from this view's marks alone, so the two readings can be
       // compared like for like. The recorded rating travels beside it for reference.
@@ -292,22 +235,11 @@ export default async function (req) {
       claimed: n.claim_status === 'approved',
     }));
 
-    const e = normalise(rows.map((r) => r.elo));
     // The hint reads the projected Borda, so the board is meaningful before the first
     // ballot is filed. It stays a projection: an ordering to review, never a result.
-    const b = normalise(rows.map((r) => r.borda_projected));
-    const h = normalise(rows.map((r) => r.holistic));
-    const norm = (v, range) =>
-      range.max === range.min ? 0 : (v - range.min) / (range.max - range.min);
-
-    const standings = rows
-      .map((r) => {
-        const index =
-          (0.4 * norm(r.elo, e) + 0.35 * norm(r.borda_projected, b) + 0.25 * norm(r.holistic, h)) * 100;
-        return { ...r, combined_index: Math.round(index * 10) / 10 };
-      })
-      .sort((x, y) => y.combined_index - x.combined_index)
-      .map((r, i) => ({ ...r, position: i + 1 }));
+    // Scored by shared/selectionReading.ts — the same module the published issue reads, so
+    // the desk and the book can never hold two orders of one field.
+    const standings = scoreStandings(rows);
 
     // ── Ballot tracking ──────────────────────────────────────────────────────────
     // Every voter identity on record, resolved once: the ballots, the drafts standing

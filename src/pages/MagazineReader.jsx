@@ -16,8 +16,20 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { SKIM_SPEED } from '@/components/magazine/useCinematicPlayback';
 import { pageFromUrl } from '@/components/magazine/issueDeepLink';
 
-export default function MagazineReader() {
-  const { issueId } = useParams();
+// The volume's own address names a year, not a database key. So the reader resolves an
+// issue number to the issue it stands for — the published one where there is a choice —
+// and the address a reader is handed never carries an id.
+async function resolveIssueId(issueNumber) {
+  const found = await base44.entities.MagazineIssue.filter(
+    { issue_number: issueNumber },
+    { sort: '-created_date', limit: 5 }
+  );
+  const rows = Array.isArray(found) ? found : found?.items || [];
+  return (rows.find((row) => row.status === 'published') || rows[0])?.id || null;
+}
+
+export default function MagazineReader({ issueNumber = null }) {
+  const { issueId: routeIssueId } = useParams();
   const isMobile = useIsMobile();
   const { toast } = useToast();
   const [issue, setIssue] = useState(null);
@@ -43,6 +55,11 @@ export default function MagazineReader() {
     const load = async () => {
       setLoading(true);
       try {
+        // An issue has two addresses: its id, and the year it is about. The book resolves
+        // whichever it was handed, so a reader sent to the volume's own name lands in the
+        // book rather than on a menu.
+        const issueId = routeIssueId || (issueNumber == null ? null : await resolveIssueId(issueNumber));
+        if (!issueId) throw new Error('Issue not found');
         const issueData = await base44.entities.MagazineIssue.get(issueId);
         setIssue(issueData);
         // For published issues, show only published pages/articles.
@@ -80,8 +97,8 @@ export default function MagazineReader() {
         setLoading(false);
       }
     };
-    if (issueId) load();
-  }, [issueId]);
+    if (routeIssueId || issueNumber != null) load();
+  }, [routeIssueId, issueNumber]);
 
   // The issue's File menu on a desk: the machine's own list carries the issue while a desk
   // reader is open — the PDF a reader keeps, and the link to hand out — reported in the

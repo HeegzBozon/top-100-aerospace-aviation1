@@ -10,6 +10,9 @@
   <!-- The index and the way in -->
   <url><loc>https://top100aero.space/Top100Women2025</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
   <url><loc>https://top100aero.space/selection-committee</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <!-- The volume's own reading surface: the results as a field, which is the address the
+       issue is promoted by. It changes only as the measurement does. -->
+  <url><loc>https://top100aero.space/Top100AerospaceAviation2026</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
 
   <!-- The institution's method. The most quotable surface on the domain, so it is
        declared at the same weight as the narrative pages rather than as a footnote. -->

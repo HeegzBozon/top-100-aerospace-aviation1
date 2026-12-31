@@ -38,6 +38,13 @@ const DIRECT_ENTRY = [
   /^\/patronage$/i,
   /^\/media-kit(\/.*)?$/i,
   /^\/magazine\/[^/]+$/i,
+  // The issue's own reading surface, which is the address the volume is promoted by: a
+  // reader sent to the results is sent to the field, not to a menu.
+  /^\/issue-44$/i,
+  // The 2026 volume, by its year: the address the book itself is promoted by, and the
+  // field reading one step inside it.
+  /^\/Top100AerospaceAviation2026(\/.*)?$/i,
+  /^\/2026$/i,
   /^\/Top100Women2025(\/.*)?$/i,
   /^\/Top100AerospaceAviation202[12]$/i,
   /^\/archive\/[^/]+$/i,

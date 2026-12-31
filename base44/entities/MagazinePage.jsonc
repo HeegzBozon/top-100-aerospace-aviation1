@@ -24,13 +24,19 @@
         "article",
         "feature_spread",
         "profile",
+        "results",
+        "first_face",
+        "first_record",
+        "second_face",
+        "third_face",
         "chapter_divider",
         "pull_quote",
         "colophon",
+        "credits",
         "pdf_page"
       ],
       "default": "article",
-      "description": "Page layout template. 'back_cover' is the finished closing plate, printed full bleed with no type or folio drawn over it."
+      "description": "Page layout template. 'back_cover' is the finished closing plate, printed full bleed with no type or folio drawn over it. 'results' is the published field for one edition, read live from the record rather than frozen into blocks. 'first_face' and 'first_record' are the two halves of an edition's first-place spread, also read live: the face page beside the page that carries the standing, both keyed by results_cohort. 'second_face' and 'third_face' are the pages that follow, one standing each, read live the same way. 'credits' is the acknowledgment plate: the first heading is its title, every body before the next heading is its opening, and each heading after it opens a group whose body holds one name per line."
     },
     "content_blocks": {
       "type": "array",
@@ -48,7 +54,9 @@
               "spacer",
               "kicker",
               "byline",
-              "cta"
+              "signature",
+              "cta",
+              "house_note"
             ]
           },
           "text": {
@@ -64,20 +72,37 @@
             "type": "string"
           },
           "attribution": {
-            "type": "string"
+            "type": "string",
+            "description": "The credit printed with the block. On an image it is the photographer and agency exactly as the source archive records them, e.g. 'NASA / Sam Lott'; on a pull_quote it is the speaker; on a house_note it is the disclosure printed under the placement, e.g. 'In partnership with Expedia. We may earn a commission.'"
+          },
+          "credit_url": {
+            "type": "string",
+            "description": "Where the picture came from, kept with the block so any plate can be traced back to its source archive. Recorded for provenance; never printed as a link in the book."
           }
         }
       },
       "default": [],
-      "description": "Ordered content blocks for native composition. Each block is a laid-out editorial element. A 'cta' block carries its button label in text and its destination in url (an app path such as /selection-committee, or an external https address)."
+      "description": "Ordered content blocks for native composition. Each block is a laid-out editorial element. A 'cta' block carries its button label in text and its destination in url (an app path such as /selection-committee, or an external https address). A 'signature' block carries the name in text and the line printed beneath it in attribution. An 'image' block's attribution is its photography credit and is printed under the plate. A 'house_note' block is a placed line rather than editorial: its caption is the small-caps label naming the partner, its text the sentence, its url the destination, and its attribution the disclosure printed beneath it \u2014 a placement is never printed without that disclosure."
     },
     "background_image_url": {
       "type": "string",
       "description": "Full-bleed background image for the page."
     },
+    "background_credit": {
+      "type": "string",
+      "description": "The photography credit for background_image_url, printed small on the plate exactly as the source archive records it, e.g. 'NASA / Sam Lott'. A full-bleed picture without this is an uncredited picture, so a page that sets a background sets this with it."
+    },
+    "background_credit_url": {
+      "type": "string",
+      "description": "The source archive page for background_image_url, kept for provenance. Never printed as a link in the book."
+    },
     "article_id": {
       "type": "string",
       "description": "Linked MagazineArticle when this page renders an article."
+    },
+    "nominee_id": {
+      "type": "string",
+      "description": "The Fellow this page is about, when the page carries a face rather than a filed article. Takes precedence over the article's nominee link."
     },
     "pdf_page_image_url": {
       "type": "string",
@@ -91,6 +116,15 @@
       ],
       "default": "draft",
       "description": "Mirrors the parent issue status for read access control."
+    },
+    "results_cohort": {
+      "type": "string",
+      "enum": [
+        "overall",
+        "women",
+        "men"
+      ],
+      "description": "The edition a 'results' or first-place page prints. A reader can switch a register spread to another edition; a first-place spread is read for the one it names."
     },
     "chapter_label": {
       "type": "string",

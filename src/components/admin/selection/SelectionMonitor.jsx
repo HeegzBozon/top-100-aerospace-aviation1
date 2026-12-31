@@ -162,6 +162,7 @@ export default function SelectionMonitor({ onOpenMenu }) {
             rows={data?.standings || []}
             mode={mode}
             scopeKey={`${scope}:${mode}`}
+            scopeLabel={scopeLabel}
           />
           <CohortDive cohortStats={data?.cohort_stats} mode={mode} />
         </TabsContent>

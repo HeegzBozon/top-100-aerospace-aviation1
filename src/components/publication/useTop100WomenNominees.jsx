@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { mergeMap, canonicalId } from '@/lib/nomineeMerge';
+import { combineStandings } from '@/lib/cohortStandings';
 
 // Builds the published edition: the 2025 season's standings order with ranked-choice
 // points folded in, resolved to each honoree's canonical master record.
@@ -9,21 +10,6 @@ import { mergeMap, canonicalId } from '@/lib/nomineeMerge';
 // query and the same field mapping the standings endpoint performs — so the edition
 // renders for a signed-out visitor from openly readable collections instead of
 // waiting on a backend call. Scores, positions and identity resolution are unchanged.
-
-function deriveStandingsRows(pool) {
-  return pool
-    .map((n) => ({
-      nomineeId: n.id,
-      nomineeName: n.name,
-      avatarUrl: n.avatar_url || n.photo_url || null,
-      title: n.title || '',
-      company: n.company || '',
-      country: n.country || null,
-      aura: Math.round(n.aura_score || n.starpower_score || n.elo_rating || 0),
-      elo_rating: n.elo_rating || 1200,
-    }))
-    .sort((a, b) => b.aura - a.aura);
-}
 
 async function loadEdition() {
   const allSeasons = await base44.entities.Season.list('-created_date', 50);
@@ -47,59 +33,9 @@ async function loadEdition() {
   ]);
   const tally = tallyResponse?.data || tallyResponse || {};
 
-  const standingsRows = deriveStandingsRows(pool);
-  const scoreMap = {};
-
-  standingsRows.forEach((nominee) => {
-    scoreMap[nominee.nomineeId] = {
-      nomineeId: nominee.nomineeId,
-      bordaScore: 0,
-      totalVotes: 0,
-      firstChoiceVotes: 0,
-    };
-  });
-
-  (tally.rows || []).forEach((row) => {
-    const entry = scoreMap[row.nominee_id];
-    if (!entry) return;
-    entry.bordaScore += row.borda_score || 0;
-    entry.totalVotes += row.total_votes || 0;
-    entry.firstChoiceVotes += row.first_choice_votes || 0;
-  });
-
-  const rcvResults = Object.values(scoreMap)
-    .filter((nominee) => nominee.totalVotes > 0)
-    .sort((a, b) => b.bordaScore - a.bordaScore)
-    .map((nominee, index) => ({ ...nominee, rcvRank: index + 1 }));
-
-  const rcvMap = new Map(rcvResults.map((nominee) => [nominee.nomineeId, nominee]));
-  const maxAura = Math.max(...standingsRows.map((nominee) => nominee.aura || 0), 1);
-  const maxBorda = Math.max(...rcvResults.map((nominee) => nominee.bordaScore || 0), 1);
-
-  const combined = standingsRows
-    .map((nominee, index) => {
-      const rcvInfo = rcvMap.get(nominee.nomineeId) || { bordaScore: 0, rcvRank: null };
-      const normalizedAura = ((nominee.aura || 0) / maxAura) * 100;
-      const normalizedRcv = (rcvInfo.bordaScore / maxBorda) * 100;
-
-      return {
-        id: nominee.nomineeId,
-        name: nominee.nomineeName,
-        avatar_url: nominee.avatarUrl,
-        title: nominee.title,
-        company: nominee.company,
-        country: nominee.country,
-        aura_score: nominee.aura,
-        elo_rating: nominee.elo_rating,
-        borda_score: rcvInfo.bordaScore,
-        combinedScore: (normalizedAura * 0.5) + (normalizedRcv * 0.5),
-        auraRank: index + 1,
-        rcvRank: rcvInfo.rcvRank,
-      };
-    })
-    .sort((a, b) => b.combinedScore - a.combinedScore);
-
-  combined.forEach((nominee, index) => { nominee.finalRank = index + 1; });
+  // The order is one definition, shared with the publication: the edition page and the
+  // issue can never hold two different readings of the same season.
+  const combined = combineStandings({ pool, tally });
 
   // A superseded duplicate row resolves to its canonical master, so the edition
   // renders each honoree's current verified profile. Position, order and season

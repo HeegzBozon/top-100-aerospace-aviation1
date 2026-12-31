@@ -54,9 +54,15 @@ export const PAGE_LAYOUTS = [
   { key: 'article', label: 'Article', description: 'Standard article page' },
   { key: 'feature_spread', label: 'Feature Spread', description: 'Full-bleed feature with image' },
   { key: 'profile', label: 'Profile', description: 'Profile portrait page' },
+  { key: 'results', label: 'Results Board', description: 'The published field for one edition, read live, with the whole register one press away' },
+  { key: 'first_face', label: 'First Place — Face', description: 'The first of one edition, in a portrait to the trim, read live' },
+  { key: 'first_record', label: 'First Place — Record', description: 'The page facing the face: the standing, the field, and the way to the record' },
+  { key: 'second_face', label: 'Second Place', description: 'The second of one edition, in a portrait to the trim, read live' },
+  { key: 'third_face', label: 'Third Place', description: 'The third of one edition, in a portrait to the trim, read live' },
   { key: 'chapter_divider', label: 'Chapter Divider', description: 'Section break with chapter label' },
   { key: 'pull_quote', label: 'Pull Quote', description: 'Full-bleed breakaway quote' },
   { key: 'colophon', label: 'Ad Astra', description: 'Closing page' },
+  { key: 'credits', label: 'Credits', description: 'The people the volume owes, named by group' },
   { key: 'pdf_page', label: 'PDF Page', description: 'Rendered PDF page (PDF mode)' },
 ];
 
@@ -64,6 +70,7 @@ export const CONTENT_BLOCK_TYPES = [
   { key: 'kicker', label: 'Kicker', icon: 'Type' },
   { key: 'heading', label: 'Heading', icon: 'Heading' },
   { key: 'byline', label: 'Byline', icon: 'User' },
+  { key: 'signature', label: 'Signature', icon: 'PenLine' },
   { key: 'body', label: 'Body Text', icon: 'AlignLeft' },
   { key: 'image', label: 'Image', icon: 'Image' },
   { key: 'pull_quote', label: 'Pull Quote', icon: 'Quote' },
