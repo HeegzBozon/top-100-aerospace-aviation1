@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.91.1",
-    "@base44/sdk": "^0.8.74",
+    "@base44/sdk": "^0.8.77",
     "@base44/vite-plugin": "^1.0.57",
     "@daily-co/daily-js": "^0.94.0",
     "@emoji-mart/data": "^1.1.2",
