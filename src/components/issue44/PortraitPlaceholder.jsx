@@ -10,9 +10,9 @@ const initialsOf = (name) =>
     .toUpperCase();
 
 const FACE = {
-  sm: 'text-[19px]',
-  md: 'text-[26px]',
-  lg: 'text-[clamp(1.6rem,2.4vw,2.5rem)]',
+  sm: 'text-[32px]',
+  md: 'text-[46px]',
+  lg: 'text-[clamp(2.6rem,4.2vw,4.4rem)]',
 };
 
 // The plate for a record with no portrait filed.
@@ -63,12 +63,17 @@ export default function PortraitPlaceholder({ name, size = 'md', className = '' 
         }}
       />
 
-      <span
-        className={`relative font-serif leading-none ${FACE[size] || FACE.md}`}
-        style={{ color: `${P.cream}E0`, letterSpacing: '0.02em' }}
-      >
-        {initialsOf(name)}
-      </span>
+      {/* The initials carry the plate: set large in the masthead face, closed by a short
+          rose-gold rule the way a monogram is. */}
+      <div className="relative flex flex-col items-center">
+        <span
+          className={`font-serif leading-[0.82] ${FACE[size] || FACE.md}`}
+          style={{ color: P.cream, letterSpacing: '-0.015em' }}
+        >
+          {initialsOf(name)}
+        </span>
+        <span className="mt-1.5 h-px w-7" style={{ background: `${P.gold}8C` }} />
+      </div>
 
       <span className="absolute" style={{ inset: '5px', border: `1px solid ${P.gold}26` }} />
     </div>
