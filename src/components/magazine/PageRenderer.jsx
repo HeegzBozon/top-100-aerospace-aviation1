@@ -201,11 +201,20 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
             {issue.subtitle && (
               <p className="mt-1.5 text-[10px]" style={{ color: 'rgba(250,248,245,0.66)' }}>{issue.subtitle}</p>
             )}
-            {(credits.subject || credits.photographer) && (
+            {(page.background_credit || credits.subject || credits.photographer) && (
               <p className="mt-3 text-[7px] font-bold uppercase tracking-[0.24em]" style={{ color: P.gold }}>
-                {credits.subject ? `Cover: ${credits.subject}` : ''}
-                {credits.subject && credits.photographer ? ' · ' : ''}
-                {credits.photographer ? `Photograph ${credits.photographer}` : ''}
+                {/* The photograph's credit is the price of printing it: small, at the foot,
+                    and exactly as the source archive records it. A page that sets its own
+                    background credit is preferred over the issue's cover credits, so the
+                    plate and its credit always travel together. */}
+                {page.background_credit
+                  ? `Cover photograph: ${page.background_credit}`
+                  : [
+                      credits.subject ? `Cover: ${credits.subject}` : '',
+                      credits.photographer ? `Photograph ${credits.photographer}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
               </p>
             )}
           </div>
@@ -444,7 +453,15 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
   // line — what the opening carries, stated before a reader turns into it.
   if (page.layout_type === 'chapter_divider') {
     const carries = blocks[0]?.type === 'body' ? blocks[0].text : '';
-    return <ChapterDivider page={page} carries={carries} side={side} imageUrl={page.background_image_url} />;
+    return (
+      <ChapterDivider
+        page={page}
+        carries={carries}
+        side={side}
+        imageUrl={page.background_image_url}
+        credit={page.background_credit}
+      />
+    );
   }
 
   // Pull quote: her voice at the size of the paper. When the page carries the read as
@@ -786,12 +803,27 @@ function BlockRenderer({ block, lead = false }) {
             {block.url && (
               <img src={block.url} alt={block.caption || ''} className="block w-full h-auto" />
             )}
-            {block.caption && (
-              <figcaption
-                className="mt-2 px-6 text-[8.5px] font-bold uppercase leading-relaxed tracking-[0.22em] sm:px-8"
-                style={{ color: 'rgba(30,58,90,0.42)' }}
-              >
-                {block.caption}
+            {(block.caption || block.attribution) && (
+              <figcaption className="mt-2 px-6 sm:px-8">
+                {block.caption && (
+                  <span
+                    className="block text-[8.5px] font-bold uppercase leading-relaxed tracking-[0.22em]"
+                    style={{ color: 'rgba(30,58,90,0.42)' }}
+                  >
+                    {block.caption}
+                  </span>
+                )}
+                {/* The credit belongs to whoever made the picture, printed in the copper the
+                    book reserves for its record lines and exactly as the archive records it.
+                    A plate the book cannot credit is a plate the book does not print. */}
+                {block.attribution && (
+                  <span
+                    className="mt-1 block text-[8px] font-bold uppercase leading-relaxed tracking-[0.18em]"
+                    style={{ color: P.copper }}
+                  >
+                    {block.attribution}
+                  </span>
+                )}
               </figcaption>
             )}
           </figure>
@@ -801,6 +833,11 @@ function BlockRenderer({ block, lead = false }) {
         <figure className="mb-4">
           {block.url && <img src={block.url} alt={block.caption || ''} className="w-full rounded-lg mb-1" />}
           {block.caption && <figcaption className="text-[10px] text-center" style={{ color: 'rgba(30,58,90,0.4)' }}>{block.caption}</figcaption>}
+          {block.attribution && (
+            <p className="text-[8px] font-bold uppercase tracking-[0.18em] text-center" style={{ color: P.copper }}>
+              {block.attribution}
+            </p>
+          )}
         </figure>
       );
     case 'pull_quote':

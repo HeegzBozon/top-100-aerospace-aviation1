@@ -56,7 +56,23 @@ function PlateArt({ imageUrl, side }) {
   );
 }
 
-export default function ChapterDivider({ page, carries = '', side, imageUrl }) {
+// The picture's credit, printed small at the foot of the plate. A section plate is a
+// photograph before it is a signpost, and a photograph printed without its maker's name is
+// a picture the book has no right to. It is set on the half that closes the spread rather
+// than on both, so a spread reads as one credit across the gutter instead of two.
+function PlateCredit({ credit, alone }) {
+  if (!credit) return null;
+  return (
+    <p
+      className={`absolute text-[7px] font-bold uppercase tracking-[0.22em] ${alone ? 'inset-x-0 bottom-[22px] text-center' : 'bottom-[22px] right-6 text-right'}`}
+      style={{ color: `${P.cream}8a` }}
+    >
+      {credit}
+    </p>
+  );
+}
+
+export default function ChapterDivider({ page, carries = '', side, imageUrl, credit }) {
   const num = page.chapter_number != null ? String(page.chapter_number).padStart(2, '0') : null;
   const word = page.chapter_number != null ? (WORDS[page.chapter_number - 1] || num) : null;
   const label = page.chapter_label || 'Chapter';
@@ -67,6 +83,7 @@ export default function ChapterDivider({ page, carries = '', side, imageUrl }) {
       <div className="relative w-full h-full overflow-hidden flex flex-col items-start justify-center pl-9 pr-7 text-left" style={plate}>
         <PlateArt imageUrl={imageUrl} side={side} />
         <span aria-hidden="true" style={frame(side)} />
+        <PlateCredit credit={credit} alone={false} />
         <div className="relative">
           <div className="w-10 h-px mb-5 ppc-rise" style={{ background: P.copper }} />
           {carries && (
@@ -92,6 +109,7 @@ export default function ChapterDivider({ page, carries = '', side, imageUrl }) {
     >
       <PlateArt imageUrl={imageUrl} side={side} />
       <span aria-hidden="true" style={frame(side)} />
+      <PlateCredit credit={credit} alone={alone} />
       {num && (
         <span
           aria-hidden="true"
