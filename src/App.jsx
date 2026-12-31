@@ -261,10 +261,15 @@ const AuthenticatedApp = () => {
           articles inside them, the dispatches Fellows file, and every release note about
           the platform itself. */}
       <Route path="/newsstand" element={<Newsstand />} />
-      {/* Issue 44: the volume's measurement, read as a field rather than as a book. The
-          short address is the one public copy carries; the long one is the same surface. */}
-      <Route path="/issue-44" element={<Issue44 />} />
-      <Route path="/issue44" element={<Navigate to="/issue-44" replace />} />
+      {/* The 2026 volume, addressed the way every other volume is: by the year the book is
+          about. The address IS the publication — it opens in the book, not on a menu — and
+          the field reading of the same volume stands one step inside it. The short forms the
+          desk used before it are kept as doors. */}
+      <Route path="/Top100AerospaceAviation2026" element={<MagazineReader issueNumber={44} />} />
+      <Route path="/Top100AerospaceAviation2026/field" element={<Issue44 />} />
+      <Route path="/2026" element={<Navigate to="/Top100AerospaceAviation2026" replace />} />
+      <Route path="/issue-44" element={<Navigate to="/Top100AerospaceAviation2026/field" replace />} />
+      <Route path="/issue44" element={<Navigate to="/Top100AerospaceAviation2026/field" replace />} />
       <Route path="/media-hub" element={<MediaHub />} />
       <Route path="/media-hub/:roomKey" element={<MediaRoom />} />
       {/* The App Store: micro-tools, each doing one job and handing back an artifact */}

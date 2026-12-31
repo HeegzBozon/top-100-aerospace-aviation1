@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import { MAGAZINE_PALETTE as P, PORTRAIT_FOCUS } from '@/components/magazine/magazineConfig';
+import { seasonLine } from '@/components/magazine/issueBranding';
 import PinnedPageHead from '@/components/magazine/PinnedPageHead';
 import PortraitPlate from '@/components/magazine/PortraitPlate';
 import FaceSpread from '@/components/magazine/FaceSpread';
@@ -146,6 +147,72 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
     // A cover supplied as finished artwork carries its own type, so it is shown as printed;
     // a cover composed here draws the masthead, the issue and the rule over the plate.
     const drawCopy = (page.content_blocks || []).length > 0;
+    const season = seasonLine(issue);
+
+    // A cover with art is a magazine cover, not a title card: the masthead sits at the head
+    // of the plate and the issue names itself at the foot, so the picture keeps the middle
+    // of the frame and no type is ever set across the subject's face.
+    if (bg && drawCopy) {
+      return (
+        <div className="relative w-full h-full overflow-hidden" style={{ background: P.navy }}>
+          <img src={bg} alt="" className="absolute inset-0 w-full h-full object-cover" />
+
+          {/* The head of the plate: the masthead, and under it the volume's own line. */}
+          <div
+            className="absolute inset-x-0 top-0 px-7 pb-16 pt-6 text-center"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(7,15,31,0.86) 0%, rgba(7,15,31,0.44) 56%, rgba(7,15,31,0) 100%)',
+            }}
+          >
+            <p
+              className="font-serif leading-none"
+              style={{ color: P.cream, fontSize: 'clamp(1.5rem, 6.6vw, 2.35rem)', letterSpacing: '0.02em' }}
+            >
+              TOP 100
+            </p>
+            <p className="mt-1.5 text-[7.5px] font-bold uppercase tracking-[0.34em]" style={{ color: P.gold }}>
+              Aerospace &amp; Aviation
+            </p>
+            {season && (
+              <>
+                <span className="mx-auto mt-3 block h-px w-9" style={{ background: `${P.gold}80` }} />
+                <p
+                  className="mt-2.5 text-[7px] font-bold uppercase tracking-[0.26em]"
+                  style={{ color: 'rgba(250,248,245,0.74)' }}
+                >
+                  {season}
+                </p>
+              </>
+            )}
+          </div>
+
+          {/* The foot: what the volume is, and who made the cover. */}
+          <div
+            className="absolute inset-x-0 bottom-0 px-7 pb-7 pt-20 text-center"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(7,15,31,0) 0%, rgba(7,15,31,0.74) 44%, rgba(7,15,31,0.95) 100%)',
+            }}
+          >
+            <h1 className="font-serif text-xl leading-tight sm:text-2xl" style={{ color: P.cream }}>
+              {issue.title}
+            </h1>
+            {issue.subtitle && (
+              <p className="mt-1.5 text-[10px]" style={{ color: 'rgba(250,248,245,0.66)' }}>{issue.subtitle}</p>
+            )}
+            {(credits.subject || credits.photographer) && (
+              <p className="mt-3 text-[7px] font-bold uppercase tracking-[0.24em]" style={{ color: P.gold }}>
+                {credits.subject ? `Cover: ${credits.subject}` : ''}
+                {credits.subject && credits.photographer ? ' · ' : ''}
+                {credits.photographer ? `Photograph ${credits.photographer}` : ''}
+              </p>
+            )}
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="relative w-full h-full overflow-hidden" style={{ background: P.navy }}>
         {bg && <img src={bg} alt="" className="absolute inset-0 w-full h-full object-cover" />}
@@ -166,7 +233,7 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
             </>
           )}
           <span className="relative text-[10px] font-bold uppercase tracking-[0.4em] mb-4 ppc-rise" style={{ color: P.gold, animationDelay: '0.2s' }}>
-            {issue.cover_kicker || 'The 2025 Edition'}
+            {season}
           </span>
           <h1 className="relative font-serif text-2xl sm:text-3xl leading-tight max-w-[15ch] ppc-rise" style={{ color: P.cream, animationDelay: '0.4s' }}>
             {issue.title}
@@ -190,34 +257,146 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
   }
 
   // Table of Contents
+  //
+  // A contents page is an index, so every line in it is a door: the folio prints the page
+  // and the line turns the book to it. It indexes the book rather than the database — a
+  // section carrying a directory states it once, with its range, instead of printing a row
+  // for every name — and it lists what is placed as well as what is written, because the
+  // three editions of the register are pages rather than articles, and a contents that
+  // omitted them would never name where the field is.
   if (page.layout_type === 'toc') {
     const sections = issue.sections || [];
-    // A contents page indexes the book, not the database. A section carrying a
-    // directory states it once, with its page range, instead of printing a row for
-    // every name the issue holds — so an edition of a hundred reads as a book, and
-    // the directory is entered from its region openings.
+    const season = seasonLine(issue);
+
+    const EDITION = {
+      overall: 'The register, overall',
+      women: 'The register, women',
+      men: 'The register, men',
+    };
+    const PLACED = ['results', 'credits', 'colophon'];
+    const placedIn = (section) => pages.filter((p) => p.section_id === section.id && PLACED.includes(p.layout_type));
+
+    const rowForPlaced = (p) => ({
+      key: p.id,
+      page: p.page_number,
+      title:
+        p.layout_type === 'results'
+          ? EDITION[p.results_cohort] || 'The register'
+          : (p.content_blocks || []).find((b) => b.type === 'heading')?.text || '',
+      teaser: p.layout_type === 'results' ? 'The edition, read live from the record' : null,
+    });
+
     const contents = sections
       .map((section) => {
         const items = articles.filter((a) => a.section_id === section.id);
         const editorial = items.filter((a) => a.article_type !== 'profile');
         const directory = items.filter((a) => a.article_type === 'profile');
-        const placed = [...editorial, ...directory].map((a) => a.page_number).filter(Boolean);
+        const placed = placedIn(section);
+
+        const rows = [
+          ...placed.map(rowForPlaced),
+          ...editorial.map((a) => ({
+            key: a.id,
+            page: a.page_number,
+            title: a.title,
+            teaser: a.teaser,
+            writer: a.writer_credit,
+            photographer: a.photographer_credit,
+          })),
+        ]
+          .filter((row) => row.page && row.title)
+          .sort((a, b) => a.page - b.page);
+
+        const folios = [
+          ...placed.map((p) => p.page_number),
+          ...items.map((a) => a.page_number),
+        ]
+          .filter(Boolean)
+          .sort((a, b) => a - b);
+
         return {
           ...section,
-          editorial,
+          rows,
           directory,
-          from: placed.length ? Math.min(...placed) : null,
-          to: placed.length ? Math.max(...placed) : null,
+          directoryRow: directory.length
+            ? {
+                page: directory[0].page_number || folios[0],
+                title: `${directory.length} honorees, in full`,
+                teaser: `${section.section_type === 'profile' ? 'Grouped by field, in measured order' : 'In measured order'}`,
+              }
+            : null,
+          from: folios.length ? folios[0] : null,
+          to: folios.length ? folios[folios.length - 1] : null,
         };
       })
-      .filter((section) => section.editorial.length || section.directory.length);
+      .filter((section) => section.rows.length || section.directory.length);
 
-    const folios = (from, to) => {
+    const foliosOf = (from, to) => {
       if (!from) return '';
       const first = String(from).padStart(2, '0');
       if (!to || to === from) return first;
       return `${first}–${String(to).padStart(2, '0')}`;
     };
+
+    // The book is turned by folio, not by array position: the index is read off the issue
+    // itself, so a jump lands on the page printed beside it.
+    const turnTo = (n) => {
+      const index = pages.findIndex((p) => p.page_number === n);
+      onGoToPage?.(index >= 0 ? index : Math.max(0, n - 1));
+    };
+
+    const line = (row) => (
+      <>
+        <span className="w-6 flex-shrink-0 text-right text-[10px] font-mono" style={{ color: P.gold }}>
+          {String(row.page).padStart(2, '0')}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span
+            className="block text-xs font-medium leading-tight group-hover:underline decoration-1 underline-offset-2"
+            style={{ color: P.navy, textDecorationColor: `${P.copper}88` }}
+          >
+            {row.title}
+          </span>
+          {row.teaser && (
+            <span className="mt-0.5 block text-[10px] leading-tight" style={{ color: 'rgba(30,58,90,0.5)' }}>
+              {row.teaser}
+            </span>
+          )}
+          {(row.writer || row.photographer) && (
+            <span className="mt-0.5 block text-[9px]" style={{ color: 'rgba(184,115,51,0.7)' }}>
+              {row.writer}
+              {row.writer && row.photographer ? ' · ' : ''}
+              {row.photographer}
+            </span>
+          )}
+        </span>
+        {onGoToPage && (
+          <ChevronRight
+            className="h-3 w-3 flex-none self-center opacity-30 transition-opacity group-hover:opacity-100"
+            style={{ color: P.copper }}
+            aria-hidden="true"
+          />
+        )}
+      </>
+    );
+
+    const lineRow = (row) =>
+      onGoToPage ? (
+        <button
+          key={row.key || row.page}
+          type="button"
+          onClick={() => turnTo(row.page)}
+          className="group -mx-1 flex w-full items-baseline gap-2 rounded-sm px-1 py-1.5 text-left transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{ outlineColor: P.copper }}
+          aria-label={`Turn to page ${row.page}: ${row.title}`}
+        >
+          {line(row)}
+        </button>
+      ) : (
+        <div key={row.key || row.page} className="flex items-baseline gap-2 py-1.5">
+          {line(row)}
+        </div>
+      );
 
     return (
       <div className="w-full h-full overflow-hidden flex flex-col" style={{ background: P.cream }}>
@@ -225,6 +404,11 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
           <PinnedPageHead className="px-6 sm:px-8">
             <p className="text-[10px] font-bold uppercase tracking-[0.4em] mb-2" style={{ color: P.gold }}>Contents</p>
             <h2 className="font-serif text-xl sm:text-2xl" style={{ color: P.navy }}>{issue.title}</h2>
+            {season && (
+              <p className="mt-1 text-[8px] font-bold uppercase tracking-[0.26em]" style={{ color: P.copper }}>
+                {season}
+              </p>
+            )}
             {issue.subtitle && <p className="text-[11px] mt-1" style={{ color: 'rgba(30,58,90,0.5)' }}>{issue.subtitle}</p>}
           </PinnedPageHead>
           <div className="space-y-5 px-6 pb-6 pt-5 sm:px-8">
@@ -233,41 +417,10 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: P.copper }}>{section.name}</span>
                   <div className="flex-1 h-px" style={{ background: 'rgba(30,58,90,0.1)' }} />
-                  <span className="text-[9px] font-mono" style={{ color: 'rgba(30,58,90,0.4)' }}>{folios(section.from, section.to)}</span>
+                  <span className="text-[9px] font-mono" style={{ color: 'rgba(30,58,90,0.4)' }}>{foliosOf(section.from, section.to)}</span>
                 </div>
-                {section.editorial.map((art, i) => (
-                  <div key={art.id || i} className="flex items-baseline gap-2 py-1.5">
-                    <span className="text-[10px] font-mono flex-shrink-0 w-6 text-right" style={{ color: P.gold }}>
-                      {art.page_number ? String(art.page_number).padStart(2, '0') : '—'}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium leading-tight" style={{ color: P.navy }}>{art.title}</p>
-                      {art.teaser && <p className="text-[10px] mt-0.5 leading-tight" style={{ color: 'rgba(30,58,90,0.5)' }}>{art.teaser}</p>}
-                      {(art.writer_credit || art.photographer_credit) && (
-                        <p className="text-[9px] mt-0.5" style={{ color: 'rgba(184,115,51,0.7)' }}>
-                          {art.writer_credit && <span>{art.writer_credit}</span>}
-                          {art.writer_credit && art.photographer_credit && <span> · </span>}
-                          {art.photographer_credit && <span>{art.photographer_credit}</span>}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-                {section.directory.length > 0 && (
-                  <div className="flex items-baseline gap-2 py-1.5">
-                    <span className="text-[10px] font-mono flex-shrink-0 w-6 text-right" style={{ color: P.gold }}>
-                      {String(section.directory[0].page_number || section.from).padStart(2, '0')}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium leading-tight" style={{ color: P.navy }}>
-                        {section.directory.length} honorees, in full
-                      </p>
-                      <p className="text-[10px] mt-0.5 leading-tight" style={{ color: 'rgba(30,58,90,0.5)' }}>
-                        {section.section_type === 'profile' ? 'Grouped by field, in measured order' : 'In measured order'} · pages {folios(section.from, section.to)}
-                      </p>
-                    </div>
-                  </div>
-                )}
+                {section.rows.map(lineRow)}
+                {section.directoryRow && lineRow({ ...section.directoryRow, key: `${section.id}-directory` })}
               </div>
             ))}
             {contents.length === 0 && (
@@ -295,7 +448,7 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
   // line — what the opening carries, stated before a reader turns into it.
   if (page.layout_type === 'chapter_divider') {
     const carries = blocks[0]?.type === 'body' ? blocks[0].text : '';
-    return <ChapterDivider page={page} carries={carries} side={side} />;
+    return <ChapterDivider page={page} carries={carries} side={side} imageUrl={page.background_image_url} />;
   }
 
   // Pull quote: her voice at the size of the paper. When the page carries the read as
@@ -396,6 +549,11 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
       <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center" style={{ background: P.cream }}>
         <span className="text-[10px] font-bold uppercase tracking-[0.4em] mb-4" style={{ color: P.gold }}>TOP 100</span>
         <h2 className="font-serif text-xl mb-2" style={{ color: P.navy }}>{issue.title}</h2>
+        {seasonLine(issue) && (
+          <p className="text-[8px] font-bold uppercase tracking-[0.28em] mb-1.5" style={{ color: P.copper }}>
+            {seasonLine(issue)}
+          </p>
+        )}
         {issue.subtitle && <p className="text-xs" style={{ color: 'rgba(30,58,90,0.5)' }}>{issue.subtitle}</p>}
         <div className="w-10 h-px my-6" style={{ background: P.copper }} />
         {issue.preface && <p className="text-xs leading-relaxed max-w-xs" style={{ color: 'rgba(30,58,90,0.7)' }}>{issue.preface}</p>}
@@ -622,6 +780,27 @@ function BlockRenderer({ block, lead = false }) {
       );
     }
     case 'image':
+      // A picture set in the body is a plate, not a thumbnail: it runs to the trim of the
+      // page on both sides, square-cut, and its caption sits under it in the small caps the
+      // book credits with. A picture carrying narration is a panel, and panels are gathered
+      // and played by the page rather than printed here.
+      if (!block.text) {
+        return (
+          <figure className="-mx-6 mb-5 sm:-mx-8">
+            {block.url && (
+              <img src={block.url} alt={block.caption || ''} className="block w-full h-auto" />
+            )}
+            {block.caption && (
+              <figcaption
+                className="mt-2 px-6 text-[8.5px] font-bold uppercase leading-relaxed tracking-[0.22em] sm:px-8"
+                style={{ color: 'rgba(30,58,90,0.42)' }}
+              >
+                {block.caption}
+              </figcaption>
+            )}
+          </figure>
+        );
+      }
       return (
         <figure className="mb-4">
           {block.url && <img src={block.url} alt={block.caption || ''} className="w-full rounded-lg mb-1" />}

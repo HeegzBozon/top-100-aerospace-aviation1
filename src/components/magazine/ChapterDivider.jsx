@@ -24,7 +24,34 @@ const frame = (side) => ({
   pointerEvents: 'none',
 });
 
-export default function ChapterDivider({ page, carries = '', side }) {
+// The plate's artwork, when the issue gives it one. Two halves of a spread share a single
+// plate: each crops the same picture from its own edge, so the section opens across the
+// gutter as one image rather than as the same image printed twice. The scrim over it is the
+// plate's own navy, so the number and the name read at any exposure.
+function PlateArt({ imageUrl, side }) {
+  if (!imageUrl) return null;
+  return (
+    <>
+      <img
+        src={imageUrl}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{ objectPosition: side === 'right' ? 'right center' : 'left center' }}
+      />
+      <span
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          background:
+            `linear-gradient(180deg, ${P.navyVoid}f2 0%, ${P.navyVoid}c4 46%, ${P.navyVoid}f7 100%)`,
+        }}
+      />
+    </>
+  );
+}
+
+export default function ChapterDivider({ page, carries = '', side, imageUrl }) {
   const num = page.chapter_number != null ? String(page.chapter_number).padStart(2, '0') : null;
   const word = page.chapter_number != null ? (WORDS[page.chapter_number - 1] || num) : null;
   const label = page.chapter_label || 'Chapter';
@@ -33,6 +60,7 @@ export default function ChapterDivider({ page, carries = '', side }) {
   if (side === 'right') {
     return (
       <div className="relative w-full h-full overflow-hidden flex flex-col items-start justify-center pl-9 pr-7 text-left" style={plate}>
+        <PlateArt imageUrl={imageUrl} side={side} />
         <span aria-hidden="true" style={frame(side)} />
         <div className="relative">
           <div className="w-10 h-px mb-5 ppc-rise" style={{ background: P.copper }} />
@@ -57,6 +85,7 @@ export default function ChapterDivider({ page, carries = '', side }) {
       className={`relative w-full h-full overflow-hidden flex flex-col justify-center ${alone ? 'items-center text-center px-8' : 'items-end text-right pl-8 pr-7'}`}
       style={plate}
     >
+      <PlateArt imageUrl={imageUrl} side={side} />
       <span aria-hidden="true" style={frame(side)} />
       {num && (
         <span

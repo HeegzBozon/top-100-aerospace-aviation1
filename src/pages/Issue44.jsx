@@ -64,7 +64,7 @@ export default function Issue44() {
 
   useEffect(() => {
     const previous = document.title;
-    document.title = 'Issue 44 · The 2026 Volume · TOP 100 Aerospace & Aviation';
+    document.title = 'Season IV · Volume VIII · Issue #44 · TOP 100 Aerospace & Aviation';
     return () => { document.title = previous; };
   }, []);
 
@@ -119,7 +119,7 @@ export default function Issue44() {
             <div className="ml-auto flex flex-wrap items-center gap-3">
               {issue && (
                 <Link
-                  to={`/magazine/${issue.id}`}
+                  to="/Top100AerospaceAviation2026"
                   className="inline-flex items-center gap-2 rounded-[2px] bg-editorial-copper px-5 py-3 text-[10px] font-bold uppercase tracking-[0.18em] text-editorial-cream transition-colors hover:bg-editorial-gold hover:text-editorial-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-editorial-gold"
                 >
                   Read the issue
@@ -204,7 +204,7 @@ export default function Issue44() {
             <div className="mt-4 flex flex-wrap gap-3">
               {issue ? (
                 <Link
-                  to={`/magazine/${issue.id}`}
+                  to="/Top100AerospaceAviation2026"
                   className="rounded-[2px] bg-editorial-navy px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-editorial-cream transition-colors hover:bg-editorial-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-editorial-copper"
                 >
                   Open the magazine
