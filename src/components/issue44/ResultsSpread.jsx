@@ -30,9 +30,8 @@ const initials = (name) =>
 export default function ResultsSpread({ page }) {
   const fixed = page?.results_cohort || 'overall';
   const [cohort, setCohort] = useState(fixed);
-  const { editions, meta, loading, error } = useIssueStandings();
+  const { editions, loading, error } = useIssueStandings();
   const rows = (editions?.[cohort] || []).slice(0, SHOWN);
-  const total = editions?.[cohort]?.length || 0;
   const copy = COHORT_COPY[cohort] || COHORT_COPY.overall;
 
   return (
@@ -47,10 +46,19 @@ export default function ResultsSpread({ page }) {
           </h2>
           <p className="mt-1.5 text-[9.5px] leading-snug" style={{ color: 'rgba(30,58,90,0.55)' }}>
             {copy.kicker}
-            {meta?.field ? ` · drawn from ${meta.field}` : ''}
           </p>
 
-          <div className="mt-3 flex gap-1">
+          {/* The three editions stand on every spread, so a reader can move between the
+              registers without turning back to the contents. The edition this page opens
+              on is struck; the other two are a press away. */}
+          <div className="mt-3.5 flex items-center gap-2">
+            <span className="text-[7px] font-bold uppercase tracking-[0.26em]" style={{ color: P.copper }}>
+              Editions
+            </span>
+            <span className="h-px flex-1" style={{ background: 'rgba(30,58,90,0.14)' }} />
+          </div>
+
+          <div className="mt-1.5 flex gap-1">
             {COHORT_KEYS.map((key) => {
               const active = cohort === key;
               return (
@@ -59,7 +67,7 @@ export default function ResultsSpread({ page }) {
                   type="button"
                   onClick={() => setCohort(key)}
                   aria-pressed={active}
-                  className="flex-1 rounded-[2px] border py-1 text-[8px] font-bold uppercase tracking-[0.14em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="flex-1 rounded-[2px] border py-1.5 text-[8.5px] font-bold uppercase tracking-[0.14em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{
                     borderColor: active ? P.navy : 'rgba(30,58,90,0.22)',
                     background: active ? P.navy : 'transparent',
