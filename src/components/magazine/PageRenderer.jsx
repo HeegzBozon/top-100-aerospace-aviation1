@@ -47,7 +47,7 @@ function groupPanels(blocks) {
 
 // Renders a single magazine page's content based on its layout type and blocks.
 // Used by both the flipbook and single-page reader.
-export default function PageRenderer({ page, issue, articles = [], pageNumber, totalPages, playing = false, autoscroll = false, speed = 1, paused = false, progress = null, onOverflow, readAlong = false, reading = true, active = true, pages = [], onGoToPage }) {
+export default function PageRenderer({ page, issue, articles = [], pageNumber, totalPages, playing = false, autoscroll = false, speed = 1, paused = false, progress = null, onOverflow, onRollDone, side = null, readAlong = false, reading = true, active = true, pages = [], onGoToPage }) {
   // A page carries something to read only if it sets body copy — the same words its dwell
   // is reckoned from. Every other kind of page is looked at, so read along leaves it alone
   // and the roll it had before stands.
@@ -60,7 +60,7 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
   // A page that runs past its frame rolls under the reader as a teleprompter at reading
   // pace — while the issue plays as a film and while it is read by hand. A page can be put
   // on hold on its own: the roll of the left-hand page has nothing to do with the right's.
-  const { ref: scrollRef, overflow } = usePageTeleprompter({
+  const { ref: scrollRef, overflow, done: rolled } = usePageTeleprompter({
     playing,
     pageKey: page?.id || pageNumber,
     // Read along draws the frame after the word, so the roll stands down: one hand on the
@@ -84,6 +84,11 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
   useEffect(() => {
     onOverflow?.(rollKey, overflow > 0);
   }, [onOverflow, rollKey, overflow]);
+  // Whether this page has been rolled to its last line. The book holds two pages open and
+  // rolls one at a time, so it is told when the page under the reader has been read.
+  useEffect(() => {
+    onRollDone?.(rollKey, rolled);
+  }, [onRollDone, rollKey, rolled]);
 
   const blocks = pageBlocks;
   const bg = page.background_image_url;
@@ -283,6 +288,37 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
   // line — what the opening carries, stated before a reader turns into it.
   if (page.layout_type === 'chapter_divider') {
     const carries = blocks[0]?.type === 'body' ? blocks[0].text : '';
+    // A section opens on a spread, not on a page: the two halves are set as one plate across
+    // the gutter — the number and the name on the left, the line that opens the part on the
+    // right. Turned to on its own (the glass reader, or a divider whose mate was removed) it
+    // still stands as the single centred plate it always was.
+    if (side === 'left') {
+      return (
+        <div className="relative w-full h-full flex flex-col items-end justify-center pl-8 pr-5 text-right" style={{ background: P.navy }}>
+          {page.chapter_number != null && (
+            <span className="font-serif text-5xl sm:text-6xl leading-none mb-3 ppc-rise" style={{ color: P.gold, opacity: 0.42 }}>
+              {String(page.chapter_number).padStart(2, '0')}
+            </span>
+          )}
+          <div className="w-10 h-px mb-3 ppc-rise" style={{ background: P.gold, animationDelay: '0.2s' }} />
+          <h2 className="font-serif text-2xl sm:text-3xl leading-tight ppc-rise" style={{ color: P.cream, animationDelay: '0.3s' }}>
+            {page.chapter_label || 'Chapter'}
+          </h2>
+        </div>
+      );
+    }
+    if (side === 'right') {
+      return (
+        <div className="relative w-full h-full flex flex-col items-start justify-center pl-5 pr-8 text-left" style={{ background: P.navy }}>
+          {carries && (
+            <p className="max-w-[26ch] text-sm leading-relaxed ppc-rise" style={{ color: 'rgba(250,248,245,0.72)' }}>
+              {carries}
+            </p>
+          )}
+          <div className="mt-4 h-px w-16 ppc-rise" style={{ background: `${P.gold}88`, animationDelay: '0.25s' }} />
+        </div>
+      );
+    }
     return (
       <div className="relative w-full h-full flex flex-col items-center justify-center p-8 text-center" style={{ background: P.navy }}>
         {page.chapter_number != null && (

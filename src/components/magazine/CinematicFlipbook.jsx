@@ -75,10 +75,11 @@ export default function CinematicFlipbook({
   const { toast } = useToast();
   const [frameHeight, setFrameHeight] = useState(null);
   const [stage, setStage] = useState({ width: 0, height: 0 });
-  // The roll belongs to the page, not to the book: a spread can hold one page that runs
-  // past its frame and one that does not, and either can be put on hold by itself.
-  const [pausedPages, setPausedPages] = useState({});
+  // One page at a time. A spread holds two pages, but only one of them rolls: the left is
+  // read first, and the facing page takes the roll on when the left reaches its last line.
+  // A page reports whether it runs past its frame, and whether it has been read.
   const [rollable, setRollable] = useState({});
+  const [readPages, setReadPages] = useState({});
   // Read along: the page followed word by word at reading pace. The desk still holds two
   // pages wide — a spread is not given up for it — but only one of the two is the page
   // being read, so the words are followed one page at a time and never in two columns.
@@ -101,8 +102,8 @@ export default function CinematicFlipbook({
     setRollable((prev) => (Boolean(prev[key]) === hasOverflow ? prev : { ...prev, [key]: hasOverflow }));
   }, []);
 
-  const togglePageRoll = useCallback((key) => {
-    setPausedPages((prev) => ({ ...prev, [key]: !prev[key] }));
+  const reportRollDone = useCallback((key, done) => {
+    setReadPages((prev) => (Boolean(prev[key]) === done ? prev : { ...prev, [key]: done }));
   }, []);
 
   const onFlip = useCallback((e) => setCurrentPage(e.data), []);
@@ -215,6 +216,32 @@ export default function CinematicFlipbook({
     [currentPage]
   );
 
+  const keyOf = useCallback((i) => pages[i]?.id || i + 1, [pages]);
+
+  // The page holding the roll: the left of the spread until it has been read, then the
+  // right. Never both — two columns walking at once is two things to follow at once.
+  const rollingIndex = useMemo(() => {
+    const right = currentPage > 0 ? currentPage + 1 : null;
+    if (rollable[keyOf(currentPage)] && !readPages[keyOf(currentPage)]) return currentPage;
+    if (right != null && rollable[keyOf(right)] && !readPages[keyOf(right)]) return right;
+    if (rollable[keyOf(currentPage)]) return currentPage;
+    return right != null && rollable[keyOf(right)] ? right : null;
+  }, [currentPage, keyOf, rollable, readPages]);
+
+  // A section divider reads as one plate across the spread when both its halves are held
+  // side by side: the half carrying the name is the left, the half carrying the opening line
+  // is the right. A divider with no mate stands on its own, as it always did.
+  const dividerSide = useCallback((i) => {
+    const page = pages[i];
+    if (page?.layout_type !== 'chapter_divider') return null;
+    const rightOfSpread = currentPage > 0 && i === currentPage + 1;
+    const mate = rightOfSpread ? pages[i - 1] : pages[i + 1];
+    if (mate?.layout_type !== 'chapter_divider') return null;
+    if (i === currentPage && page.chapter_label) return 'left';
+    if (rightOfSpread && !page.chapter_label) return 'right';
+    return null;
+  }, [pages, currentPage]);
+
   // Which of the two pages on the desk is the one being read: the page on the left of the
   // spread, or the right when the left is a plate with no copy to follow. One page at a
   // time — the facing page is looked at, exactly as it was before read along was switched on.
@@ -305,7 +332,11 @@ export default function CinematicFlipbook({
   const chapterIndex = useMemo(() => {
     return pages
       .map((p, i) => ({ page: p, index: i }))
-      .filter(({ page }) => page.layout_type === 'chapter_divider' || page.layout_type === 'cover');
+      // Only the half of a divider spread that carries the name is a chapter mark: its mate
+      // is the same chapter, printed on the facing page.
+      .filter(({ page }) => (page.layout_type === 'chapter_divider'
+        ? Boolean(page.chapter_label)
+        : page.layout_type === 'cover'));
   }, [pages]);
 
   // The chapter the open spread stands in: the last one the reader has passed.
@@ -386,9 +417,10 @@ export default function CinematicFlipbook({
                 pages={pages}
                 onGoToPage={goToPage}
                 speed={pagePace(currentPage)}
-                paused={Boolean(pausedPages[pages[currentPage]?.id || currentPage + 1])}
+                paused={!isPlaying}
                 progress={isPlaying ? progress : null}
                 onOverflow={reportOverflow}
+                onRollDone={reportRollDone}
               />
             </FlipPage>
             <PageScrollRail
@@ -424,7 +456,7 @@ export default function CinematicFlipbook({
             {pages.map((page, i) => {
               const open = holdsPage(i);
               const key = page.id || i + 1;
-              const paused = Boolean(pausedPages[key]);
+              const rolling = i === rollingIndex;
               return (
                 <div key={page.id || i} className="group relative" style={{ height: '100%', overflow: 'hidden' }}>
                   {/* A marked spread wears its ribbon folded over the corner of the page */}
@@ -443,13 +475,15 @@ export default function CinematicFlipbook({
                       pageNumber={i + 1}
                       totalPages={totalPages}
                       playing={isPlaying && open}
-                      autoscroll={open}
+                      autoscroll={open && rolling}
                       active={open}
                       readAlong={readAlong && i === readAlongPage}
                       pages={pages}
                       onGoToPage={goToPage}
                       speed={pagePace(i)}
-                      paused={paused}
+                      paused={!isPlaying}
+                      side={dividerSide(i)}
+                      onRollDone={reportRollDone}
                       // The beat of the turn, handed to the page being played: its panels
                       // unfold one at a time rather than arriving as a finished sheet.
                       progress={i === currentPage ? progress : null}
@@ -461,27 +495,27 @@ export default function CinematicFlipbook({
                     pageKey={key}
                     tone={page?.layout_type === 'profile' ? 'night' : 'paper'}
                   />
-                  {/* A page long enough to roll wears its own hold, on the page itself and
-                      only under a pointer — one per page, so the left and the right of a
-                      spread are started and stopped independently. */}
-                  {open && rollable[key] && (
+                  {/* The roll's own key, on the page that is rolling and always in sight: a
+                      page that moves on its own must be stoppable where the eye already is,
+                      not only from the foot band. It is the film's own control, so the two
+                      can never disagree about whether the issue is running. */}
+                  {open && rolling && rollable[key] && (
                     <button
-                      onClick={(event) => { event.stopPropagation(); togglePageRoll(key); }}
+                      onClick={(event) => { event.stopPropagation(); setIsPlaying(!isPlaying); }}
                       onMouseDown={(event) => event.stopPropagation()}
-                      className={`absolute right-2.5 top-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-full shadow-lg transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100 ${
-                        paused ? 'opacity-100' : 'opacity-0'
-                      }`}
+                      className="absolute right-2.5 top-2.5 z-20 flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] shadow-lg transition-colors hover:bg-white/10"
                       style={{
-                        background: 'rgba(7,15,31,0.74)',
+                        background: 'rgba(7,15,31,0.82)',
                         border: `1px solid ${P.gold}66`,
                         color: P.cream,
                         backdropFilter: 'blur(6px)',
                         WebkitBackdropFilter: 'blur(6px)',
                       }}
-                      aria-label={paused ? 'Resume this page' : 'Pause this page'}
-                      title={paused ? 'Roll this page' : 'Hold this page'}
+                      aria-label={isPlaying ? 'Pause the automatic scroll' : 'Resume the automatic scroll'}
+                      title={isPlaying ? 'Stop this page moving' : 'Let this page roll again'}
                     >
-                      {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                      {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                      <span>{isPlaying ? 'Pause' : 'Resume'}</span>
                     </button>
                   )}
                 </div>

@@ -26,6 +26,10 @@ export function usePageTeleprompter({ pageKey, autoscroll = false, playing = fal
   // The hand wins: a reader who scrolls the page themselves stops the teleprompter for
   // that page, and it is handed back when they turn to another one.
   const [handled, setHandled] = useState(false);
+  // A page that has rolled to its last line has been read. The book keeps two pages open and
+  // rolls one at a time, so it is told when the page under the reader is finished and the
+  // facing page may take the roll on.
+  const [done, setDone] = useState(false);
 
   // How far the page runs past its frame — reckoned again whenever the page is laid out
   // or a picture lands in it, so a portrait that loads late still counts.
@@ -51,7 +55,13 @@ export function usePageTeleprompter({ pageKey, autoscroll = false, playing = fal
     const el = ref.current;
     if (el) el.scrollTop = 0;
     setHandled(false);
+    setDone(false);
   }, [pageKey]);
+
+  // A page with nothing past its frame is already read, so the facing page is next.
+  useEffect(() => {
+    setDone(overflow <= 0);
+  }, [overflow]);
 
   // The roll: from where the page stands now to its last line, in the time its words take.
   // It restarts whenever the film starts or stops, so a resumed page picks up where the
@@ -76,6 +86,7 @@ export function usePageTeleprompter({ pageKey, autoscroll = false, playing = fal
       const part = Math.min((Date.now() - start) / duration, 1);
       el.scrollTop = from + part * (overflow - from);
       if (part < 1) raf = requestAnimationFrame(tick);
+      else setDone(true);
     };
     raf = requestAnimationFrame(tick);
 
@@ -92,5 +103,5 @@ export function usePageTeleprompter({ pageKey, autoscroll = false, playing = fal
     };
   }, [autoscroll, playing, speed, handled, overflow, pageKey, paused]);
 
-  return { ref, overflow };
+  return { ref, overflow, done };
 }
