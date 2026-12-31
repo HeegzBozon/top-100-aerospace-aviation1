@@ -1,15 +1,7 @@
 import { Link } from 'react-router-dom';
 import MarkButton from '@/components/issue44/MarkButton';
+import PortraitPlaceholder from '@/components/issue44/PortraitPlaceholder';
 import { PORTRAIT_FOCUS } from '@/components/magazine/magazineConfig';
-
-const initials = (name) =>
-  String(name || '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase();
 
 // A Fellow at the head of a reading.
 //
@@ -38,17 +30,7 @@ export default function FellowPlate({ row, marked, onToggle, showPosition = true
               style={PORTRAIT_FOCUS}
             />
           ) : (
-            <div
-              className="flex h-full w-full items-center justify-center"
-              style={{
-                background:
-                  'linear-gradient(168deg, rgba(30,58,90,0.06) 0%, rgba(30,58,90,0.02) 52%, rgba(184,115,51,0.10) 100%)',
-              }}
-            >
-              <span className="font-heading text-[clamp(1.6rem,4vw,2.6rem)] leading-none text-editorial-navy/35">
-                {initials(row.name)}
-              </span>
-            </div>
+            <PortraitPlaceholder name={row.name} size="lg" />
           )}
 
           {showPosition && (

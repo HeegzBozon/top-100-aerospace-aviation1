@@ -1,20 +1,11 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { MAGAZINE_PALETTE as P, PORTRAIT_FOCUS } from '@/components/magazine/magazineConfig';
-import { COHORT_COPY, COHORT_KEYS } from '@/components/issue44/issueConfig';
+import { COHORT_COPY } from '@/components/issue44/issueConfig';
+import PortraitPlaceholder from '@/components/issue44/PortraitPlaceholder';
 import useIssueStandings from '@/components/issue44/useIssueStandings';
 
 const SHOWN = 8;
-
-const initials = (name) =>
-  String(name || '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase();
 
 // The measurement, on the page.
 //
@@ -28,8 +19,9 @@ const initials = (name) =>
 // spread therefore does what a magazine does: it opens the story, and hands the reader the
 // index.
 export default function ResultsSpread({ page }) {
-  const fixed = page?.results_cohort || 'overall';
-  const [cohort, setCohort] = useState(fixed);
+  // One spread, one edition. The page states the register it prints and prints only that
+  // one: the other two are their own pages, turned to from the contents.
+  const cohort = page?.results_cohort || 'overall';
   const { editions, loading, error } = useIssueStandings();
   const rows = (editions?.[cohort] || []).slice(0, SHOWN);
   const copy = COHORT_COPY[cohort] || COHORT_COPY.overall;
@@ -48,40 +40,7 @@ export default function ResultsSpread({ page }) {
             {copy.kicker}
           </p>
 
-          {/* The three editions stand on every spread, so a reader can move between the
-              registers without turning back to the contents. The edition this page opens
-              on is struck; the other two are a press away. */}
-          <div className="mt-3.5 flex items-center gap-2">
-            <span className="text-[7px] font-bold uppercase tracking-[0.26em]" style={{ color: P.copper }}>
-              Editions
-            </span>
-            <span className="h-px flex-1" style={{ background: 'rgba(30,58,90,0.14)' }} />
-          </div>
-
-          <div className="mt-1.5 flex gap-1">
-            {COHORT_KEYS.map((key) => {
-              const active = cohort === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setCohort(key)}
-                  aria-pressed={active}
-                  className="flex-1 rounded-[2px] border py-1.5 text-[8.5px] font-bold uppercase tracking-[0.14em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                  style={{
-                    borderColor: active ? P.navy : 'rgba(30,58,90,0.22)',
-                    background: active ? P.navy : 'transparent',
-                    color: active ? P.cream : P.navy,
-                    outlineColor: P.copper,
-                  }}
-                >
-                  {COHORT_COPY[key].label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="my-3 h-px w-10" style={{ background: P.copper }} />
+          <div className="my-3.5 h-px w-10" style={{ background: P.copper }} />
 
           {loading ? (
             <div className="flex items-center justify-center py-12">
@@ -111,11 +70,7 @@ export default function ResultsSpread({ page }) {
                         style={PORTRAIT_FOCUS}
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center">
-                        <span className="font-serif text-[19px] leading-none" style={{ color: 'rgba(30,58,90,0.3)' }}>
-                          {initials(row.name)}
-                        </span>
-                      </div>
+                      <PortraitPlaceholder name={row.name} size="sm" />
                     )}
                     <span
                       className="absolute left-0 top-0 flex min-w-[1.6rem] items-center justify-center px-1 py-0.5 font-serif text-[11px] leading-none tabular-nums"
