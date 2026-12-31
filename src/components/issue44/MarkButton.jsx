@@ -25,7 +25,7 @@ export default function MarkButton({ marked, onToggle, label, size = 'sm', class
       style={{
         borderColor: marked ? 'rgb(var(--editorial-copper-rgb))' : 'rgba(30,58,90,0.22)',
         background: marked ? 'rgb(var(--editorial-copper-rgb))' : 'rgba(250,248,245,0.94)',
-        color: marked ? '#FAF8F5' : 'rgb(var(--editorial-navy-rgb))',
+        color: marked ? 'rgb(var(--editorial-cream-rgb))' : 'rgb(var(--editorial-navy-rgb))',
       }}
     >
       <Bookmark className={glyph} fill={marked ? 'currentColor' : 'none'} aria-hidden="true" />

@@ -93,7 +93,7 @@ export default function IssueResultsBoard({ editions, meta, loading, error, onRe
         <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-editorial-label">Three editions</p>
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Choose an edition">
           {COHORT_KEYS.map((key) => {
-            const count = editions?.[key]?.length ?? meta?.[key] ?? 0;
+            const count = editions?.[key]?.length ?? meta?.[key];
             const active = cohort === key;
             return (
               <button
@@ -113,7 +113,7 @@ export default function IssueResultsBoard({ editions, meta, loading, error, onRe
                 <span
                   className={`font-mono text-[10px] tabular-nums ${active ? 'text-editorial-gold' : 'text-editorial-navy/45'}`}
                 >
-                  {count}
+                  {count ?? '\u2014'}
                 </span>
               </button>
             );

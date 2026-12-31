@@ -54,7 +54,7 @@ export default function FellowPlate({ row, marked, onToggle, showPosition = true
           {showPosition && (
             <span
               className="absolute left-0 top-0 flex min-w-[2.1rem] items-center justify-center px-1.5 py-1 font-heading text-[15px] leading-none tabular-nums"
-              style={{ background: 'rgba(7,15,31,0.82)', color: '#C9A87C' }}
+              style={{ background: 'rgba(7,15,31,0.82)', color: 'rgb(var(--editorial-gold-rgb))' }}
             >
               {row.position}
             </span>
@@ -64,7 +64,7 @@ export default function FellowPlate({ row, marked, onToggle, showPosition = true
             <span
               className="absolute bottom-0 left-0 right-0 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.18em]"
               style={{
-                color: '#FAF8F5',
+                color: 'rgb(var(--editorial-cream-rgb))',
                 background: 'linear-gradient(180deg, rgba(7,15,31,0) 0%, rgba(7,15,31,0.78) 100%)',
               }}
             >

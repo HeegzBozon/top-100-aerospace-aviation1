@@ -5,7 +5,7 @@ import { base44 } from '@/api/base44Client';
 import useIssueStandings from '@/components/issue44/useIssueStandings';
 import useIssueFavorites from '@/components/issue44/useIssueFavorites';
 import IssueResultsBoard from '@/components/issue44/IssueResultsBoard';
-import { COHORT_COPY, COHORT_KEYS, METHOD_NOTE } from '@/components/issue44/issueConfig';
+import { COHORT_KEYS, METHOD_NOTE } from '@/components/issue44/issueConfig';
 
 // Issue 44: the reading of the 2026 volume.
 //
@@ -168,8 +168,9 @@ export default function Issue44() {
                 </p>
               ))}
               <p className="text-[13px] leading-[1.75] text-editorial-navy/78">
-                Three editions are published, and each is measured as its own field: {COHORT_COPY.overall.note.toLowerCase()}{' '}
-                {COHORT_COPY.women.note} {COHORT_COPY.men.note}
+                Three editions are published, and each is measured as its own field: the
+                women&rsquo;s edition, the men&rsquo;s edition, and the overall register that holds
+                the three together.
               </p>
             </div>
           </div>
