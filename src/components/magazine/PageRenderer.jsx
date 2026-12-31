@@ -568,6 +568,22 @@ function BlockRenderer({ block, lead = false }) {
           <TextWithLinks text={block.text} linkClassName="underline decoration-1 underline-offset-2" linkStyle={{ color: P.copper }} />
         </p>
       );
+    case 'signature':
+      // Where a letter is signed: the name set in the face the book is set in, under one
+      // copper rule, with the volume it was written for printed small beneath it.
+      return (
+        <div className="mt-6 mb-4">
+          <div className="w-10 h-px mb-3" style={{ background: P.copper }} />
+          <p className="font-serif italic leading-none" style={{ color: P.navy, fontSize: '1.45rem' }}>
+            {block.text}
+          </p>
+          {block.attribution && (
+            <p className="mt-2.5 text-[9px] font-bold uppercase tracking-[0.3em]" style={{ color: P.copper }}>
+              {block.attribution}
+            </p>
+          )}
+        </div>
+      );
     case 'body': {
       // The page's opening paragraph is set with a drop cap, the way a magazine opens
       // a story — dropped only when it opens on a letter, never on a figure.

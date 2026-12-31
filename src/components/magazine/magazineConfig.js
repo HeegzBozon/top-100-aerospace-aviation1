@@ -58,6 +58,7 @@ export const PAGE_LAYOUTS = [
   { key: 'chapter_divider', label: 'Chapter Divider', description: 'Section break with chapter label' },
   { key: 'pull_quote', label: 'Pull Quote', description: 'Full-bleed breakaway quote' },
   { key: 'colophon', label: 'Ad Astra', description: 'Closing page' },
+  { key: 'credits', label: 'Credits', description: 'The people the volume owes, named by group' },
   { key: 'pdf_page', label: 'PDF Page', description: 'Rendered PDF page (PDF mode)' },
 ];
 
@@ -65,6 +66,7 @@ export const CONTENT_BLOCK_TYPES = [
   { key: 'kicker', label: 'Kicker', icon: 'Type' },
   { key: 'heading', label: 'Heading', icon: 'Heading' },
   { key: 'byline', label: 'Byline', icon: 'User' },
+  { key: 'signature', label: 'Signature', icon: 'PenLine' },
   { key: 'body', label: 'Body Text', icon: 'AlignLeft' },
   { key: 'image', label: 'Image', icon: 'Image' },
   { key: 'pull_quote', label: 'Pull Quote', icon: 'Quote' },
