@@ -18,11 +18,34 @@ function Plate({ className, alt = '' }) {
 // Colony's loading screen: the whole plate is always shown (never cropped), set over a
 // blurred copy of itself so any leftover space is filled with the same sky.
 // `fill` sizes it to its parent frame instead of the viewport.
-export default function ColonySplash({ label = 'Entering Colony…', ready = false, fill = false }) {
+//
+// `coverUrl` is the current issue's own cover. The first screen of a session is the house's
+// threshold, and the house is opened by its publication — so when the issue has answered, the
+// plate is that cover rather than the campus photograph. Without it (a session whose issue has
+// not loaded) the campus plates stand in, so the threshold is never a blank screen.
+export default function ColonySplash({ label = 'Entering Colony…', ready = false, fill = false, coverUrl = null }) {
   return (
     <div className={`${fill ? 'absolute inset-0' : 'relative min-h-screen'} overflow-hidden bg-slate-950`}>
-      <Plate className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
-      <Plate alt="TOP 100 Aerospace & Aviation 2026" className="absolute inset-0 h-full w-full object-cover object-center lg:object-contain" />
+      {coverUrl ? (
+        <>
+          <img
+            src={coverUrl}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
+          />
+          <img
+            src={coverUrl}
+            alt="TOP 100 Aerospace & Aviation 2026"
+            className="absolute inset-0 h-full w-full object-cover object-center lg:object-contain"
+          />
+        </>
+      ) : (
+        <>
+          <Plate className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+          <Plate alt="TOP 100 Aerospace & Aviation 2026" className="absolute inset-0 h-full w-full object-cover object-center lg:object-contain" />
+        </>
+      )}
       <a href="/seasonal-planning?tab=releases" onClick={(e) => e.stopPropagation()}
         className="absolute right-3 top-3 z-10 rounded px-1.5 py-0.5 font-body text-[9px] font-semibold uppercase tracking-[0.2em] text-editorial-cream/50 transition-colors hover:text-editorial-gold">
         v{APP_VERSION}

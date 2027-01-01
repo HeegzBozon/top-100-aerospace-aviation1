@@ -20,7 +20,7 @@ export default function TitleVotePill({ selected = false }) {
       aria-current={selected ? "true" : undefined}
       className={PILL}
       style={{
-        color: selected ? "#16293F" : "rgb(var(--editorial-gold-rgb) / 0.92)",
+        color: selected ? "rgb(var(--editorial-navy-rgb))" : "rgb(var(--editorial-gold-rgb) / 0.92)",
         background: selected ? "rgb(var(--editorial-gold-rgb) / 0.95)" : "rgb(var(--editorial-gold-rgb) / 0.14)",
         boxShadow: selected
           ? "0 0 0 1px rgb(var(--editorial-gold-rgb) / 0.7), 0 6px 16px rgba(3,6,13,0.4)"

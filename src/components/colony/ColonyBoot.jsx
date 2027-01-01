@@ -3,20 +3,26 @@ import { useNavigate } from 'react-router-dom';
 import ColonySplash from './ColonySplash';
 import AdminQuickActions from '@/components/start/AdminQuickActions';
 import { registerPicker } from '@/components/handheld/handheldPicker';
+import useCurrentIssue from '@/components/start/useCurrentIssue';
+import { ISSUE_OPTION } from '@/components/start/startMenuConfig';
 
 const KEY = 'colony-boot-seen';
 const HOLD_MS = 1600;
 
-// The first screen of every session: the Colony plate, then the way in —
-// the Selection Committee, or the Main Menu (the title screen).
+// The first screen of every session: the plate, then the way in.
+//
+// The house is opened by its publication, so the plate stands on the current issue's own
+// cover and its first key opens the reader — a reader arriving here is reading in one press
+// rather than walking a menu to find the book. The Main Menu is still offered beside it, so
+// the plate is a threshold and not a gate.
 export default function ColonyBoot({ onDone }) {
   const navigate = useNavigate();
+  const { issue } = useCurrentIssue();
   const [ready, setReady] = useState(false);
   const [sel, setSel] = useState(0);
   const options = [
-    // The weighing, one press from the plate: /vote is the ballot itself for a Fellow,
-    // and the invitation that explains it for whoever has not signed in yet.
-    { label: 'Selection Committee', to: '/vote' },
+    // The issue, one press from the plate: the same address the volume is promoted by.
+    { label: 'Read the Issue', to: ISSUE_OPTION.to },
     { label: 'Main Menu', to: '/' },
   ];
   const ref = useRef({});
@@ -60,7 +66,11 @@ export default function ColonyBoot({ onDone }) {
 
   return (
     <div className="as-frame" style={{ zIndex: 95 }}>
-      <ColonySplash ready={ready} label={ready ? 'Connected' : 'Connecting…'} />
+      <ColonySplash
+        ready={ready}
+        coverUrl={issue?.cover_image_url || null}
+        label={ready ? 'Connected' : 'Connecting…'}
+      />
 
       {/* The operator's key, in the corner of the plate: a way straight into the tools
           from the splash, for whoever runs the house. */}

@@ -14,18 +14,18 @@ const PILL =
   "inline-flex min-h-[24px] shrink-0 items-center gap-1 rounded-full px-2.5 py-[5px] text-[8.5px] font-bold uppercase tracking-[0.18em] transition-[transform,box-shadow] duration-200 active:scale-95 md:text-[9.5px]";
 
 const loud = (selected) => ({
-  color: "#16293F",
+  color: "rgb(var(--editorial-navy-rgb))",
   background: "rgb(var(--editorial-gold-rgb) / 0.95)",
   boxShadow: selected
-    ? "0 0 0 1px rgb(var(--editorial-gold-rgb) / 0.7), 0 6px 16px rgba(3,6,13,0.4)"
-    : "0 6px 16px rgba(3,6,13,0.34)",
+    ? "0 0 0 1px rgb(var(--editorial-gold-rgb) / 0.7), 0 6px 16px rgb(var(--editorial-navy-rgb) / 0.4)"
+    : "0 6px 16px rgb(var(--editorial-navy-rgb) / 0.34)",
 });
 
 const quiet = (selected) => ({
-  color: selected ? "#16293F" : "rgb(var(--editorial-gold-rgb) / 0.92)",
+  color: selected ? "rgb(var(--editorial-navy-rgb))" : "rgb(var(--editorial-gold-rgb) / 0.92)",
   background: selected ? "rgb(var(--editorial-gold-rgb) / 0.95)" : "rgb(var(--editorial-gold-rgb) / 0.14)",
   boxShadow: selected
-    ? "0 0 0 1px rgb(var(--editorial-gold-rgb) / 0.7), 0 6px 16px rgba(3,6,13,0.4)"
+    ? "0 0 0 1px rgb(var(--editorial-gold-rgb) / 0.7), 0 6px 16px rgb(var(--editorial-navy-rgb) / 0.4)"
     : "inset 0 0 0 1px rgb(var(--editorial-gold-rgb) / 0.5)",
 });
 

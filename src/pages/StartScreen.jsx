@@ -15,20 +15,30 @@ import NotifyMe from '@/components/start/NotifyMe';
 import TitleVotePill from '@/components/start/TitleVotePill';
 import TitleCardQr from '@/components/start/TitleCardQr';
 import StartSurfaceKeys from '@/components/start/StartSurfaceKeys';
+import StartIssueLead from '@/components/start/StartIssueLead';
 import AdminQuickActions from '@/components/start/AdminQuickActions';
-import { ACCOUNT_KEYS, NOTIFY_OPTION, START_MENU, startMenuFor, VOTE_OPTION } from '@/components/start/startMenuConfig';
+import useCurrentIssue from '@/components/start/useCurrentIssue';
+import {
+  ACCOUNT_KEYS,
+  ISSUE_FIELD_OPTION,
+  ISSUE_OPTION,
+  NEWSSTAND_OPTION,
+  NOTIFY_OPTION,
+  startMenuFor,
+  VOTE_OPTION,
+} from '@/components/start/startMenuConfig';
 
 const LIVE_PHASES = ['nominations_open', 'voting_open', 'review', 'rollover'];
 
-// The title screen. The app opens like a game: the hour's sky, the mark, the
-// cycle's countdown, and the surfaces one step off the dashboard. The cycle's stamp
-// is read at the foot: the device prints it in the band across the foot of the glass,
-// and a desk closes the page with it.
+// The title screen. The house is opened by its publication, so the issue stands first on
+// this surface: the current volume's cover, its own stamp, and one key that starts reading.
+// The cycle, the ballot and the program menu follow underneath — still a menu, never a gate,
+// but a menu whose first answer is the book.
 //
-// It is a menu, so the console treats it as one: the surfaces are handed to the
-// ring as a picker, and the cursor it walks is the selection drawn on the keys.
-// The ballot stands at the top of that list when the cycle is asking for it, so
-// the wheel reaches the same action the countdown sits beside — and the publishing
+// It is a menu, so the console treats it as one: the publication's keys and then the
+// surfaces are handed to the ring as a picker, and the cursor it walks is the selection
+// drawn on the keys. The ballot stands ahead of the programs when the cycle is asking for
+// it, so the wheel reaches the same action the countdown sits beside — and the publishing
 // alert stands next to it, the ring opening its field where the key would.
 export default function StartScreen() {
   const navigate = useNavigate();
@@ -37,8 +47,10 @@ export default function StartScreen() {
   const [phase] = useState(() => hourPhase());
   const [status, setStatus] = useState({ loading: true, votingEnd: null, failed: false });
   const [attempt, setAttempt] = useState(0);
-  const [cursorKey, setCursorKey] = useState(START_MENU[0].key);
+  // The cursor opens on the publication, because that is what the surface is asking for.
+  const [cursorKey, setCursorKey] = useState(ISSUE_OPTION.key);
   const [notifyOpen, setNotifyOpen] = useState(false);
+  const { issue, loading: issueLoading } = useCurrentIssue();
   // The Fellow's own ballot, as it stands: the program's key reports it, so the card that
   // asks for a hundred names says how many of them are already in order.
   const [ballotCount, setBallotCount] = useState(null);
@@ -113,12 +125,15 @@ export default function StartScreen() {
   // every press of it bounced straight back into the ballot. The way in from a campaign is
   // the door itself: signing in during a live cycle lands on the ballot, once.
 
-  // What the ring walks, top to bottom: the two things the title screen is asking
-  // for — the ballot while its cycle is running, or the way in for whoever has no
-  // account yet — then the publishing alert for a reader who will not be watching on the
-  // day, then the surfaces, in the order the grid draws them.
+  // What the ring walks, top to bottom: the publication and its two quieter doors, then
+  // the two things the title screen is asking for — the ballot while its cycle is running,
+  // or the way in for whoever has no account yet — then the publishing alert for a reader
+  // who will not be watching on the day, then the programs, in the order the grid draws them.
   const options = useMemo(
     () => [
+      ISSUE_OPTION,
+      ISSUE_FIELD_OPTION,
+      NEWSSTAND_OPTION,
       ...(signedIn ? (voteLive ? [VOTE_OPTION] : []) : ACCOUNT_KEYS),
       NOTIFY_OPTION,
       ...menuItems,
@@ -237,15 +252,19 @@ export default function StartScreen() {
           vote={vote}
           notifyOpen={notifyOpen}
           onNotifyChange={setNotifyOpen}
+          issue={issue}
+          issueLoading={issueLoading}
           adminActions={<AdminQuickActions variant="desk" />}
         />
       </div>
 
       <div className="md:hidden">
-        {/* The cover is the glass: the masthead with the badge beside it, the cycle on one
-            instrument band, the two asks, then the keys taking whatever height is left.
-            Nothing here is taller than the picture, so the whole title screen is read at a
-            glance and the reader never scrolls to find a key. */}
+        {/* The cover is the glass, and the publication is the cover: the masthead with the
+            badge beside it, then the issue — its stamp, its cover laid wide, and one struck
+            key that starts reading — then the cycle on one instrument band, the way in for a
+            visitor, and the program menu under all of it. The book is above the fold on every
+            phone, so a reader arriving here can be reading in one press; the menu is one
+            scroll below, which is what a menu is. */}
         {/* The plane is measured against the glass, not against its own content:
             min-h-screen resolves to the picture window's exact height in the shell
             (index.css), so the sky runs from the strip at the head of the glass all
@@ -282,8 +301,11 @@ export default function StartScreen() {
                 </div>
               </div>
 
+              {/* The issue itself, first on the glass. */}
+              <StartIssueLead issue={issue} loading={issueLoading} selectedKey={cursorKey} />
+
               {/* The cycle on one band, then the two asks on one row: both read under the
-                  masthead rather than beside the badge, so each gets the full measure of
+                  publication rather than beside the badge, so each gets the full measure of
                   the glass instead of wrapping into the other's column. */}
               <StartCycleReadout
                 status={status}
@@ -308,7 +330,10 @@ export default function StartScreen() {
 
               <StartTitleActions signedIn={signedIn} selectedKey={cursorKey} />
 
-              <StartSurfaceKeys items={menuItems} cursorKey={cursorKey} />
+              {/* The programs, as keys, under the publication they sit behind. `flow` lets
+                  the grid take the height its own rows need: the page scrolls to them rather
+                  than squeezing the issue to make room. */}
+              <StartSurfaceKeys items={menuItems} cursorKey={cursorKey} flow />
             </div>
           </div>
         </div>

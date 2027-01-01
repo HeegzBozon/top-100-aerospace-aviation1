@@ -12,12 +12,13 @@ import { ACCOUNT_KEYS, VOTE_OPTION } from "@/components/start/startMenuConfig";
 // screen's own actions stand at the right of the same band, so the date and the way
 // to act on it are read in one glance.
 const PRIMARY =
-  "inline-flex h-[46px] items-center gap-2.5 rounded-full px-7 text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#16293F] transition-transform duration-200 hover:brightness-105 active:scale-[0.98]";
+  "inline-flex h-[46px] items-center gap-2.5 rounded-full px-7 text-[10.5px] font-bold uppercase tracking-[0.22em] text-editorial-navy transition-transform duration-200 hover:brightness-105 active:scale-[0.98]";
 const SECONDARY =
   "inline-flex h-[46px] items-center gap-2 rounded-full border px-6 text-[10.5px] font-bold uppercase tracking-[0.22em] transition-colors duration-200 hover:bg-editorial-cream/[0.07]";
 const PRIMARY_STYLE = {
-  background: "linear-gradient(135deg, #E6CDA4 0%, #C9A87C 52%, #B87333 100%)",
-  boxShadow: "0 16px 34px -16px rgba(201, 168, 124, 0.9)",
+  background:
+    "linear-gradient(135deg, rgb(var(--editorial-cream-rgb)) 0%, rgb(var(--editorial-gold-rgb)) 52%, rgb(var(--editorial-copper-rgb)) 100%)",
+  boxShadow: "0 16px 34px -16px rgb(var(--editorial-gold-rgb) / 0.9)",
 };
 const SECONDARY_STYLE = {
   borderColor: "rgb(var(--editorial-gold-rgb) / 0.45)",

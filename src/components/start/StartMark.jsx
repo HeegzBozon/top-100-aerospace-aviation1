@@ -6,7 +6,10 @@ export default function StartMark() {
     <div className="shrink-0">
       <div
         className="h-px w-16 md:w-56"
-        style={{ background: "linear-gradient(90deg, #B87333, #C9A87C 58%, transparent)" }}
+        style={{
+          background:
+            "linear-gradient(90deg, rgb(var(--editorial-copper-rgb)), rgb(var(--editorial-gold-rgb)) 58%, transparent)",
+        }}
       />
 
       {/* Set to the size the glass can spare: the masthead is a third of the cover on a

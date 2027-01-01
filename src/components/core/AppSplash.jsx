@@ -1,29 +1,41 @@
 import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import moment from "moment";
 import { base44 } from "@/api/base44Client";
-import { hourPhase, isReturningVisitor, markVisit, pickHint, pickLine } from "./appOpening";
+import { hourPhase, isReturningVisitor, markVisit, pickHint } from "./appOpening";
 import AdminQuickActions from "@/components/start/AdminQuickActions";
+import useCurrentIssue, { issueFacts } from "@/components/start/useCurrentIssue";
+import { ISSUE_OPTION } from "@/components/start/startMenuConfig";
+import { PRIMARY_CTA_CLASS, PRIMARY_CTA_STYLE } from "@/components/start/issueActions";
 
-// The title card. Every load opens the way a game opens: the studio mark, the
-// hour's sky, then the welcome — plain for a first visit, by name for a Fellow
-// coming back. It plays on every page load and stands in for the console's own
-// power-on; any tap goes straight through to the app.
-// Cut to the size it is drawn at: the original was a 1024px, 1.8 MB file shown at
-// 32–40px, which made the mark the largest thing on the first screen and the slowest.
+// The opening card.
+//
+// It used to greet the visitor and hand them a menu. The house is opened by its publication,
+// so the card is now the cover of the current issue: the volume's own stamp, the masthead
+// over the cover photograph, one struck key that starts reading, and — for whoever would
+// rather walk in — the way to the title screen. Any tap still takes the card away, so it
+// never stands between a reader and the app.
 const LOGO = "/brand/top100-mark-128.png";
 const SEQUENCE_MS = 4400;
 const DEPART_MS = 740;
 
 export default function AppSplash() {
+  const navigate = useNavigate();
   const [phase] = useState(() => hourPhase());
-  const [line] = useState(() => pickLine(phase));
   const [hint] = useState(() => pickHint());
+  const { issue } = useCurrentIssue();
+  const facts = issueFacts(issue);
   // Read before the visit is marked, so a first visit is never greeted as a return.
   const [who, setWho] = useState(() => ({ back: false, first: "" }));
   const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(false);
 
   const close = useCallback(() => setLeaving(true), []);
+  const startReading = useCallback(() => {
+    // The card is spent the moment the book is asked for: BootSequence retires the opening
+    // on the route change, so the reader is never handed a menu on the way to the issue.
+    navigate(ISSUE_OPTION.to);
+  }, [navigate]);
 
   // A welcome, and the first mark this device leaves.
   useEffect(() => {
@@ -62,7 +74,6 @@ export default function AppSplash() {
 
   if (gone) return null;
 
-  const headline = who.back ? "Welcome back" : "Welcome";
   const stamp = moment().format("ddd D MMM · HH:mm");
 
   return (
@@ -70,22 +81,30 @@ export default function AppSplash() {
       className={`as-frame ${leaving ? "as-depart" : ""}`}
       style={{ background: phase.sky }}
       role="status"
-      aria-label={`${headline}. ${phase.kicker}.`}
+      aria-label={`${facts.kicker}. Start reading the issue.`}
     >
-      {/* The hour's weather: a low glow on the horizon, and stars after dark */}
-      <div className="as-veil pointer-events-none absolute inset-0" style={{ background: phase.glow }} />
+      {/* The cover itself, full bleed: the card IS the issue being handed over. */}
+      {facts.cover ? (
+        <img
+          src={facts.cover}
+          alt=""
+          aria-hidden="true"
+          className="as-veil absolute inset-0 h-full w-full object-cover"
+        />
+      ) : null}
+
+      {/* The house's navy over it, deep at the head and the foot and thinnest across the
+          middle, so the type holds wherever the photograph is light. */}
       <div
         className="as-veil pointer-events-none absolute inset-0"
         style={{
-          backgroundImage:
-            "radial-gradient(rgb(var(--editorial-cream-rgb) / 0.55) 0.5px, transparent 1px)",
-          backgroundSize: "32px 32px",
-          opacity: phase.stars ? 0.45 : 0.14,
+          background:
+            "linear-gradient(178deg, rgb(var(--editorial-navy-rgb) / 0.94) 0%, rgb(var(--editorial-navy-rgb) / 0.55) 44%, rgb(var(--editorial-navy-rgb) / 0.96) 100%)",
         }}
       />
       <div
         className="pointer-events-none absolute inset-0"
-        style={{ boxShadow: "inset 0 0 130px rgba(5,11,20,0.72)" }}
+        style={{ boxShadow: "inset 0 0 130px rgb(var(--editorial-navy-rgb) / 0.92)" }}
       />
 
       {/* Any tap enters */}
@@ -115,42 +134,65 @@ export default function AppSplash() {
 
         <div className="max-w-2xl">
           <p
-            className="as-rise text-[9px] font-bold uppercase tracking-[0.34em] text-editorial-copper"
+            className="as-rise text-[9px] font-bold uppercase tracking-[0.34em] text-editorial-gold"
             style={{ animationDelay: "0.35s" }}
           >
-            {phase.kicker}
+            {facts.kicker}
           </p>
 
           <div
             className="as-rule mt-4 h-px w-36 md:w-64"
-            style={{ background: "linear-gradient(90deg, #B87333, #C9A87C 58%, transparent)" }}
+            style={{
+              background:
+                "linear-gradient(90deg, rgb(var(--editorial-copper-rgb)), rgb(var(--editorial-gold-rgb)) 58%, transparent)",
+            }}
           />
 
           <h1
-            className="mt-5 font-heading text-[2.6rem] leading-[1.02] text-editorial-cream md:text-8xl"
-            style={{ color: "#FAF8F5" }}
+            className="as-title mt-5 font-heading text-[2.5rem] leading-[0.94] tracking-[-0.01em] text-editorial-cream md:text-7xl"
           >
-            {headline}
-            {who.first ? (
-              <>
-                ,{" "}
-                <span className="italic" style={{ color: "#C9A87C" }}>
-                  {who.first}
-                </span>
-              </>
-            ) : null}
+            TOP 100
           </h1>
 
-          {line ? (
-            <figure className="as-rise mt-5 max-w-xl" style={{ animationDelay: "1.2s" }}>
-              <blockquote className="font-heading text-[15px] italic leading-relaxed text-editorial-cream/85 md:text-xl">
-                &ldquo;{line.text}&rdquo;
-              </blockquote>
-              <figcaption className="mt-3 text-[8px] font-bold uppercase tracking-[0.3em] text-editorial-gold">
-                {line.name}
-                {line.source ? ` · ${line.source}` : ""}
-              </figcaption>
-            </figure>
+          <p className="mt-2.5 text-[9px] font-bold uppercase tracking-[0.34em] text-editorial-cream/70 md:text-[11px]">
+            Aerospace &amp; Aviation
+          </p>
+
+          <p className="as-rise mt-4 max-w-xl font-heading text-[15px] italic leading-snug text-editorial-cream/85 md:text-xl">
+            {facts.subtitle}
+          </p>
+
+          {/* The one thing the card asks for, and the way to the title screen for whoever
+              would rather walk in than read. */}
+          <div
+            className="as-rise pointer-events-auto mt-6 flex flex-wrap items-center gap-3"
+            style={{ animationDelay: "1.1s" }}
+          >
+            <button
+              type="button"
+              onClick={startReading}
+              className={`${PRIMARY_CTA_CLASS} h-12 px-7 text-[10.5px] tracking-[0.22em] md:h-[52px] md:px-9 md:text-[11.5px]`}
+              style={PRIMARY_CTA_STYLE}
+            >
+              Start reading
+            </button>
+
+            <button
+              type="button"
+              onClick={close}
+              className="inline-flex h-12 items-center px-2 text-[9px] font-bold uppercase tracking-[0.26em] text-editorial-cream/60 transition-colors hover:text-editorial-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-editorial-gold/60 md:h-[52px] md:text-[10px]"
+            >
+              Enter the house
+            </button>
+          </div>
+
+          {who.back && who.first ? (
+            <p
+              className="as-rise mt-4 text-[8.5px] font-bold uppercase tracking-[0.3em] text-editorial-gold/85"
+              style={{ animationDelay: "1.6s" }}
+            >
+              Welcome back, {who.first}
+            </p>
           ) : null}
         </div>
 
@@ -159,7 +201,8 @@ export default function AppSplash() {
             <div
               className="as-hair h-px w-full"
               style={{
-                background: "linear-gradient(90deg, #B87333, #C9A87C)",
+                background:
+                  "linear-gradient(90deg, rgb(var(--editorial-copper-rgb)), rgb(var(--editorial-gold-rgb)))",
                 animationDuration: `${SEQUENCE_MS}ms`,
               }}
             />
@@ -177,7 +220,7 @@ export default function AppSplash() {
       {leaving ? (
         <div
           className="as-handoff pointer-events-none absolute inset-0 z-30"
-          style={{ background: "#FAF8F5" }}
+          style={{ background: "rgb(var(--editorial-cream-rgb))" }}
         />
       ) : null}
     </div>
