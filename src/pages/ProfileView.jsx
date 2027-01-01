@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useParams, Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -171,6 +171,29 @@ export default function ProfileView({ userId: propUserId = null }) {
     const primaryMode = enabledModes(ownerSettings)[0];
     const hasRecord = !!profiles && (profiles.user || profiles.nominee || profiles.startup || profiles.provider);
 
+    // One record replaces another on the same surface: a name printed in the book opens
+    // another Fellow's page, and this component stays mounted while it does. The book is
+    // keyed on the record it was composed from, so the second one opens at its own cover
+    // rather than at whatever page the first had been read to — and the frame it is read
+    // in is returned to the top, so the new record is read from its first line.
+    const recordKey = profiles?.nominee?.id || profiles?.user?.id || fellowEmail || 'record';
+    const rootRef = useRef(null);
+    useEffect(() => {
+        let node = rootRef.current?.parentElement;
+        while (node && node !== document.body) {
+            const { overflowY } = window.getComputedStyle(node);
+            if (
+                (overflowY === 'auto' || overflowY === 'scroll') &&
+                node.scrollHeight > node.clientHeight
+            ) {
+                node.scrollTo({ top: 0 });
+                return;
+            }
+            node = node.parentElement;
+        }
+        window.scrollTo({ top: 0 });
+    }, [recordKey]);
+
     // The book is composed from the same record the film is cut from: identity first,
     // the case for the record second, then the Fellow's own order, and the episode
     // last. A page with nothing in it is never printed.
@@ -298,7 +321,7 @@ export default function ProfileView({ userId: propUserId = null }) {
     // book's own navy, so no cream band is left standing around the pages or under them
     // where the shelf stands.
     return (
-        <div className="relative min-h-screen bg-editorial-cream md:min-h-full md:bg-[#0B1826]">
+        <div ref={rootRef} className="relative min-h-screen bg-editorial-cream md:min-h-full md:bg-[#0B1826]">
             <div
                 className="pointer-events-none fixed inset-0 z-[300] transition-opacity duration-700 ease-in-out"
                 style={{ background: NAVY_DEEP, opacity: entered ? 0 : 1 }}
@@ -341,6 +364,7 @@ export default function ProfileView({ userId: propUserId = null }) {
 
                     {mode === 'read' ? (
                         <ProfileReader
+                            key={recordKey}
                             pages={book.pages}
                             isOwner={isOwner}
                             onEnquire={enquire}
@@ -348,6 +372,7 @@ export default function ProfileView({ userId: propUserId = null }) {
                         />
                     ) : (
                         <ProfileBook
+                            key={recordKey}
                             pages={book.pages}
                             isOwner={isOwner}
                             onEnquire={enquire}

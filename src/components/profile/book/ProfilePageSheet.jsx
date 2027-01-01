@@ -1,5 +1,6 @@
 import { ArrowUpRight, FileText, Mic, Pencil, Play } from 'lucide-react';
 import { EPISODE_TRACK, trackIndex, stageLabel } from '@/components/episode/episodeStages';
+import BookNameLink from './BookNameLink';
 
 const NAVY = '#1E3A5A';
 const CREAM = '#FAF8F5';
@@ -443,7 +444,11 @@ function EightPage({ page }) {
             </p>
 
             {entry ? (
-              <>
+              <BookNameLink
+                id={entry.nominee_id}
+                className="pb-name-tile"
+                style={{ display: 'block' }}
+              >
                 <div
                   style={{
                     margin: '6px auto 0',
@@ -480,6 +485,7 @@ function EightPage({ page }) {
                   )}
                 </div>
                 <p
+                  className="pb-name"
                   style={{
                     fontFamily: 'var(--font-heading)',
                     fontSize: 8.5,
@@ -490,7 +496,7 @@ function EightPage({ page }) {
                 >
                   {entry.nominee_name}
                 </p>
-              </>
+              </BookNameLink>
             ) : (
               <>
                 <div

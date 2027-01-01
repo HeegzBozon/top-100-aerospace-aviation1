@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { EPISODE_TRACK, trackIndex, stageLabel } from '@/components/episode/episodeStages';
+import BookNameLink from './BookNameLink';
 
 const NAVY = '#1E3A5A';
 const CREAM = '#FAF8F5';
@@ -192,7 +193,10 @@ function ReaderPage({ page, isOwner, onEnquire, onOpenEpisode }) {
                   {String(i + 1).padStart(2, '0')}
                 </p>
                 {entry ? (
-                  <div className="mt-2 flex items-center gap-3">
+                  <BookNameLink
+                    id={entry.nominee_id}
+                    className="mt-2 flex items-center gap-3"
+                  >
                     {entry.nominee_avatar ? (
                       <img
                         src={entry.nominee_avatar}
@@ -208,10 +212,10 @@ function ReaderPage({ page, isOwner, onEnquire, onOpenEpisode }) {
                         {(entry.nominee_name || '?').charAt(0)}
                       </span>
                     )}
-                    <span className="min-w-0 font-heading text-[14px] leading-tight" style={{ color: NAVY }}>
+                    <span className="pb-name min-w-0 font-heading text-[14px] leading-tight" style={{ color: NAVY }}>
                       {entry.nominee_name}
                     </span>
-                  </div>
+                  </BookNameLink>
                 ) : (
                   <p className="mt-2 font-body text-[12px] uppercase tracking-[0.14em]" style={{ color: 'rgba(30,58,90,0.4)' }}>
                     Open

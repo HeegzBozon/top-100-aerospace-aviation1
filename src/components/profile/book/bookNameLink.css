@@ -1,0 +1,44 @@
+/* ===== A NAME IN THE BOOK IS A DOOR =====
+   Every Fellow named on a page of the book opens their own record. The mark is a
+   printed hairline under the name: faint at rest, so the page still reads as a printed
+   page, and struck in copper under the hand — which is also how a reader on a phone,
+   who has no hand to hover with, can see what is tappable before touching it. The tile
+   around a name is the whole target, because a 34px portrait and an eight-point name
+   are one press. Tokens only: the rule is the house copper, never a hex. */
+.pb-name-link {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pb-name-link .pb-name {
+  display: inline-block;
+  background-image: linear-gradient(
+    rgb(var(--editorial-copper-rgb) / 0.32),
+    rgb(var(--editorial-copper-rgb) / 0.32)
+  );
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  transition: background-image 160ms ease;
+}
+
+.pb-name-link:hover .pb-name,
+.pb-name-link:focus-visible .pb-name {
+  background-image: linear-gradient(
+    rgb(var(--editorial-copper-rgb) / 1),
+    rgb(var(--editorial-copper-rgb) / 1)
+  );
+}
+
+.pb-name-link:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px rgb(var(--editorial-copper-rgb) / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-name-link .pb-name {
+    transition: none;
+  }
+}
