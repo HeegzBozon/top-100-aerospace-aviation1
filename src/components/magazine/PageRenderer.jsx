@@ -3,6 +3,7 @@ import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import { MAGAZINE_PALETTE as P, PORTRAIT_FOCUS } from '@/components/magazine/magazineConfig';
 import { seasonLine } from '@/components/magazine/issueBranding';
 import PinnedPageHead from '@/components/magazine/PinnedPageHead';
+import CoverPlate from '@/components/magazine/CoverPlate';
 import PortraitPlate from '@/components/magazine/PortraitPlate';
 import FaceSpread from '@/components/magazine/FaceSpread';
 import PageImageBand from '@/components/magazine/PageImageBand';
@@ -156,73 +157,11 @@ export default function PageRenderer({ page, issue, articles = [], pageNumber, t
     // of the plate and the issue names itself at the foot, so the picture keeps the middle
     // of the frame and no type is ever set across the subject's face.
     if (bg && drawCopy) {
-      return (
-        <div className="relative w-full h-full overflow-hidden" style={{ background: P.navy }}>
-          <img src={bg} alt="" className="absolute inset-0 w-full h-full object-cover" />
-
-          {/* The head of the plate: the masthead, and under it the volume's own line. */}
-          <div
-            className="absolute inset-x-0 top-0 px-7 pb-16 pt-6 text-center"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(7,15,31,0.86) 0%, rgba(7,15,31,0.44) 56%, rgba(7,15,31,0) 100%)',
-            }}
-          >
-            <p
-              className="font-serif leading-none"
-              style={{ color: P.cream, fontSize: 'clamp(1.5rem, 6.6vw, 2.35rem)', letterSpacing: '0.02em' }}
-            >
-              TOP 100
-            </p>
-            <p className="mt-1.5 text-[7.5px] font-bold uppercase tracking-[0.34em]" style={{ color: P.gold }}>
-              Aerospace &amp; Aviation
-            </p>
-            {season && (
-              <>
-                <span className="mx-auto mt-3 block h-px w-9" style={{ background: `${P.gold}80` }} />
-                <p
-                  className="mt-2.5 text-[7px] font-bold uppercase tracking-[0.26em]"
-                  style={{ color: 'rgba(250,248,245,0.74)' }}
-                >
-                  {season}
-                </p>
-              </>
-            )}
-          </div>
-
-          {/* The foot: what the volume is, and who made the cover. */}
-          <div
-            className="absolute inset-x-0 bottom-0 px-7 pb-7 pt-20 text-center"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(7,15,31,0) 0%, rgba(7,15,31,0.74) 44%, rgba(7,15,31,0.95) 100%)',
-            }}
-          >
-            <h1 className="font-serif text-xl leading-tight sm:text-2xl" style={{ color: P.cream }}>
-              {issue.title}
-            </h1>
-            {issue.subtitle && (
-              <p className="mt-1.5 text-[10px]" style={{ color: 'rgba(250,248,245,0.66)' }}>{issue.subtitle}</p>
-            )}
-            {(page.background_credit || credits.subject || credits.photographer) && (
-              <p className="mt-3 text-[7px] font-bold uppercase tracking-[0.24em]" style={{ color: P.gold }}>
-                {/* The photograph's credit is the price of printing it: small, at the foot,
-                    and exactly as the source archive records it. A page that sets its own
-                    background credit is preferred over the issue's cover credits, so the
-                    plate and its credit always travel together. */}
-                {page.background_credit
-                  ? `Cover photograph: ${page.background_credit}`
-                  : [
-                      credits.subject ? `Cover: ${credits.subject}` : '',
-                      credits.photographer ? `Photograph ${credits.photographer}` : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-              </p>
-            )}
-          </div>
-        </div>
-      );
+      // A cover with art is a magazine cover, not a title card: the masthead takes the
+      // head of the plate, the issue's own features are sold down the left, and the year
+      // closes it at the foot. Composed in its own file so the plate can be art-directed
+      // without touching the rest of the book.
+      return <CoverPlate image={bg} issue={issue} page={page} articles={articles} />;
     }
 
     return (
