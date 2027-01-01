@@ -1,4 +1,4 @@
-import { ArrowUpRight, BadgeCheck, FileText, Mic, Pencil, Play } from 'lucide-react';
+import { ArrowUpRight, FileText, Mic, Pencil, Play } from 'lucide-react';
 import { EPISODE_TRACK, trackIndex, stageLabel } from '@/components/episode/episodeStages';
 
 const NAVY = '#1E3A5A';
@@ -283,27 +283,55 @@ function CoverPage({ page, editKey = null }) {
   );
 }
 
-// ── The credential ───────────────────────────────────────────────────────────
-function CredentialPage({ page }) {
+// ── The case for the record ──────────────────────────────────────────────────
+// What the record can say about the work, in the nomination's own words where it
+// holds them. The verification line closes the page the way a stamp closes a
+// document: stated, quiet, and never the subject of the page.
+function CasePage({ page }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-        <BadgeCheck size={15} color={COPPER} strokeWidth={1.8} />
-        <span style={{ fontFamily: 'var(--font-body)', fontSize: 9, letterSpacing: '0.12em', color: 'rgba(30,58,90,0.6)' }}>
-          Claimed: {page.lines[0]?.includes('not been') ? 'no' : 'yes'}
-        </span>
-      </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 13 }}>
+      {page.quote && (
+        <blockquote style={{ margin: 0, borderLeft: `2px solid rgba(184,115,51,0.5)`, paddingLeft: 11 }}>
+          <Kicker>{page.quote.label}</Kicker>
+          <p
+            style={{
+              fontFamily: 'var(--font-heading)',
+              fontSize: 11.5,
+              lineHeight: 1.55,
+              color: NAVY,
+              margin: '6px 0 0',
+            }}
+          >
+            “{page.quote.text}”
+          </p>
+        </blockquote>
+      )}
 
-      <div style={{ borderTop: `1px solid rgba(184,115,51,0.24)`, paddingTop: 10 }}>
-        <FactRows facts={page.facts} />
-      </div>
+      {page.lines.map((line, i) => (
+        <Body key={i}>{line}</Body>
+      ))}
 
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', borderTop: `1px solid rgba(184,115,51,0.24)`, paddingTop: 9 }}>
-        <Kicker>Influence band</Kicker>
-        <span style={{ fontFamily: 'var(--font-heading)', fontSize: 14, color: NAVY }}>{page.tier}</span>
-      </div>
+      {page.facts.length > 0 && (
+        <div style={{ borderTop: `1px solid rgba(184,115,51,0.24)` }}>
+          <FactRows facts={page.facts} />
+        </div>
+      )}
 
-      <Body muted>{page.note}</Body>
+      <p
+        style={{
+          fontFamily: 'var(--font-body)',
+          fontSize: 7.5,
+          fontWeight: 600,
+          letterSpacing: '0.18em',
+          textTransform: 'uppercase',
+          color: 'rgba(30,58,90,0.45)',
+          margin: 'auto 0 0',
+          borderTop: `1px solid rgba(184,115,51,0.24)`,
+          paddingTop: 8,
+        }}
+      >
+        {page.note}
+      </p>
     </div>
   );
 }
@@ -906,7 +934,7 @@ export default function ProfilePageSheet({ page, isOwner, onEnquire, onOpenEpiso
       {!dark && <PageHead page={page} />}
 
       <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-        {page.kind === 'credential' && <CredentialPage page={page} />}
+        {page.kind === 'case' && <CasePage page={page} />}
         {page.kind === 'availability' && <AvailabilityPage page={page} onEnquire={onEnquire} />}
         {page.kind === 'words' && <WordsPage page={page} />}
         {page.kind === 'materials' && <MaterialsPage page={page} />}

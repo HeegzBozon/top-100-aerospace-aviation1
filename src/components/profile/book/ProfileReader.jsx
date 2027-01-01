@@ -106,19 +106,24 @@ function ReaderPage({ page, isOwner, onEnquire, onOpenEpisode }) {
         </div>
       )}
 
-      {page.kind === 'credential' && (
+      {page.kind === 'case' && (
         <div className="mt-8 space-y-6">
-          <Facts facts={page.facts} />
-          <div className="flex items-baseline justify-between gap-4 py-3" style={{ borderTop: '1px solid rgba(184,115,51,0.24)' }}>
-            <Kicker>Influence band</Kicker>
-            <span className="font-heading text-[18px]" style={{ color: NAVY }}>
-              {page.tier}
-            </span>
-          </div>
+          {page.quote && (
+            <blockquote style={{ borderLeft: '2px solid rgba(184,115,51,0.5)', paddingLeft: 16 }}>
+              <Kicker>{page.quote.label}</Kicker>
+              <p className="mt-2 font-heading text-[20px] leading-relaxed" style={{ color: NAVY }}>
+                “{page.quote.text}”
+              </p>
+            </blockquote>
+          )}
           {page.lines.map((line, i) => (
             <Prose key={i}>{line}</Prose>
           ))}
-          <p className="font-body text-[13px] leading-relaxed" style={{ color: 'rgba(30,58,90,0.6)' }}>
+          {page.facts.length > 0 && <Facts facts={page.facts} />}
+          <p
+            className="font-body text-[11px] font-semibold uppercase tracking-[0.18em]"
+            style={{ color: 'rgba(30,58,90,0.45)' }}
+          >
             {page.note}
           </p>
         </div>

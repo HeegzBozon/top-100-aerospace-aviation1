@@ -20,9 +20,9 @@ import { normalizeChapters } from '@/components/episode/episodeChapters';
 // flipbook and the accessible reader both render this same array, so the two
 // presentations can never disagree about what the record says.
 //
-// Order is structural: the identity cover holds position one and the credential
-// position two. Everything after that follows the Fellow's own configured order,
-// exactly as it does on the record itself.
+// Order is structural: the identity cover holds position one and the case for the
+// record position two. Everything after that follows the Fellow's own configured
+// order, exactly as it does on the record itself.
 
 const clean = (v) => (typeof v === 'string' ? v.trim() : '');
 
@@ -43,19 +43,19 @@ const list = (items) => {
 
 const year = (v) => (clean(v) ? clean(v).slice(0, 4) : '');
 
+// Cut a line to fit the page without cutting a word in half.
+const clip = (v, max) => {
+  const text = clean(v);
+  if (text.length <= max) return text;
+  return `${text.slice(0, max).replace(/\s+\S*$/, '').trimEnd()}…`;
+};
+
 const VERIFICATION = {
   unverified: 'Unverified',
   self_verified: 'Self verified',
   partially_verified: 'Partially verified',
   fully_verified: 'Fully verified',
 };
-
-const CHECKS = [
-  ['LinkedIn', 'linkedin_verified'],
-  ['Employer', 'employer_verified'],
-  ['Fellow review', 'sme_reviewed'],
-  ['Metrics', 'metrics_validated'],
-];
 
 const TIERS = ['Bronze', 'Silver', 'Gold', 'Platinum'];
 
@@ -106,31 +106,73 @@ function coverPage({ user, nominee, settings, accent }) {
   };
 }
 
-// ── Position two: the credential ──────────────────────────────────────────────
-function credentialPage({ nominee }) {
+// ── Position two: the case for the record ─────────────────────────────────────
+// The page facing the cover answers the reader's first question — who is this, and
+// why are they here — out of the material the institution actually holds: the words
+// the nomination was made in, and the work the record carries. It is never a panel
+// of admin state. Verification is still stated, once, at the foot of the page: it
+// keeps its position and is never obscured, but it is no longer the subject.
+function casePage({ nominee, user }) {
   if (!nominee) return null;
 
-  const status = nominee.verified_status || 'unverified';
-  const checks = nominee.verification_status || {};
-  const confirmed = CHECKS.filter(([, key]) => checks[key]).length;
+  const name = clean(nominee.name) || clean(user?.full_name);
+  const first = name ? name.split(' ')[0] : 'they';
 
+  const reason = clean(nominee.nomination_reason);
+  const summary = clean(nominee.impact_summary);
+  const achievements = lines(nominee.achievements);
+  const biography = lines(nominee.bio_extended);
+  const oneLine = lines(nominee.description);
+
+  const org = clean(nominee.company) || clean(nominee.organization);
+  const role = clean(nominee.professional_role) || clean(nominee.title);
+  const place = clean(nominee.location) || clean(nominee.country);
+  const discipline = DISCIPLINE_LABELS[nominee.discipline] || clean(nominee.industry);
+
+  // What the record can say about the work, in the order it is strongest. A record
+  // that holds only a role and a country still gets a page: it states what is true.
   const text = [];
-  if (nominee.claim_status === 'approved') {
-    text.push('This record is claimed and maintained by its Fellow.');
-  } else {
-    text.push('This record has not been claimed by its subject yet.');
+  if (summary) text.push(summary);
+  if (!text.length && achievements.length) text.push(...achievements.slice(0, 2));
+  if (!text.length) text.push(...biography.slice(0, 2));
+  if (!text.length) text.push(...oneLine.slice(0, 2));
+  if (!text.length) {
+    const composed = [
+      role ? `${first} is ${role}${org ? ` at ${org}` : ''}.` : org ? `${first} works at ${org}.` : '',
+      discipline ? `The work sits in ${discipline.toLowerCase()}.` : '',
+      place ? `Based in ${place}.` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    if (composed) text.push(composed);
   }
+
+  const skills = (nominee.skills || []).filter(Boolean).slice(0, 3);
+  const facts = [
+    { label: 'Field', value: discipline },
+    { label: 'Based', value: place },
+    { label: 'Practice', value: skills.length ? list(skills) : '' },
+  ].filter((f) => f.value);
+
+  // Position two is locked, so the page always stands: a record that can say nothing
+  // else still states where it stands.
+  const hasCase = !!(reason || text.length || facts.length);
+
+  const band = tierOf(nominee);
+  const status = VERIFICATION[nominee.verified_status || 'unverified'] || VERIFICATION.unverified;
 
   return {
     key: 'verification',
-    kind: 'credential',
-    label: 'Credential',
-    title: VERIFICATION[status] || VERIFICATION.unverified,
-    standfirst: `${confirmed} of ${CHECKS.length} checks confirmed`,
-    facts: CHECKS.map(([label, key]) => ({ label, value: checks[key] ? 'Confirmed' : 'Open' })),
-    tier: tierOf(nominee),
-    lines: text,
-    note: 'The institution measures. Individuals rank. Verification is never reordered, obscured, or sold.',
+    kind: 'case',
+    label: 'The nomination',
+    title: reason ? `Why ${first} was named` : hasCase ? `What ${first} does` : 'The record',
+    standfirst: reason ? 'In the words of the nomination' : 'From the record on file',
+    quote: reason
+      ? { label: 'From the nomination on file', text: clip(reason, 190) }
+      : null,
+    lines: text.slice(0, 2).map((line) => clip(line, 320)),
+    facts,
+    note: band === 'Unbanded' ? status : `${status} · ${band} band`,
   };
 }
 
@@ -422,7 +464,7 @@ export function buildProfileBook({
 
   const pages = [
     coverPage(ctx),
-    credentialPage(ctx),
+    casePage(ctx),
     hasIntent(settings) ? availabilityPage(ctx) : null,
     ...ordered,
     episodePage(ctx),

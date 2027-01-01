@@ -172,8 +172,8 @@ export default function ProfileView({ userId: propUserId = null }) {
     const hasRecord = !!profiles && (profiles.user || profiles.nominee || profiles.startup || profiles.provider);
 
     // The book is composed from the same record the film is cut from: identity first,
-    // the credential second, then the Fellow's own order, and the episode last. A
-    // page with nothing in it is never printed.
+    // the case for the record second, then the Fellow's own order, and the episode
+    // last. A page with nothing in it is never printed.
     const book = useMemo(
         () =>
             buildProfileBook({
