@@ -2,16 +2,15 @@ import StartMetaRow from "@/components/start/StartMetaRow";
 import TitleCardQr from "@/components/start/TitleCardQr";
 import DesktopStartSky from "./DesktopStartSky";
 import DesktopStartRail from "./DesktopStartRail";
-import DesktopStartHero from "./DesktopStartHero";
+import DesktopIssueLead from "./DesktopIssueLead";
 import DesktopCyclePanel from "./DesktopCyclePanel";
 import DesktopSurfaceIndex from "./DesktopSurfaceIndex";
 import "../deskTitle.css";
 
-// What a desk opens on. The phone gets the machine's keypad; the desk gets the cover:
-// the hour's sky over the whole plate, the masthead struck in metal, the watch's line
-// set beside it, the cycle read as instrument figures, and every surface listed as an
-// index underneath. Same menu, same actions, same season record — read as a magazine
-// rather than as a joystick.
+// What a desk opens on. The phone gets the glass; the desk gets the cover: the hour's sky
+// over the whole plate, the issue's stamp and its cover standing at the right, one struck
+// key that opens the reader, the cycle read as instrument figures underneath, and the
+// program menu listed below that. The publication leads; the menu is still the menu.
 export default function DesktopStartScreen({
   user = null,
   phase,
@@ -23,6 +22,8 @@ export default function DesktopStartScreen({
   vote,
   notifyOpen,
   onNotifyChange,
+  issue = null,
+  issueLoading = false,
   adminActions = null,
 }) {
   return (
@@ -40,8 +41,8 @@ export default function DesktopStartScreen({
 
       <div className="relative mx-auto flex min-h-[calc(100vh-var(--imac-top)-var(--imac-bottom))] w-full max-w-[1180px] flex-col px-12 pb-32 pt-9 xl:px-16">
         <DesktopStartRail phase={phase} />
-        <DesktopStartHero phase={phase} />
-        <div className="mt-11">
+        <DesktopIssueLead issue={issue} loading={issueLoading} />
+        <div className="mt-12">
           <DesktopCyclePanel
             status={status}
             onRetry={onRetry}

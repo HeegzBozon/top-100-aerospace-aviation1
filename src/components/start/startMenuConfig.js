@@ -77,6 +77,36 @@ export const ACCOUNT_KEYS = [
 
 export const accountKeysFor = (isSignedIn) => (isSignedIn ? [] : ACCOUNT_KEYS);
 
+// The publication.
+//
+// The house is opened by its issue, so the issue stands ahead of the program menu on every
+// surface that opens the app: the opening card, the plate, the phone's title screen and the
+// desk's cover. The addresses are the ones the volume is already promoted by — the reader
+// for Issue 44, its field reading one step inside it, and the newsstand the whole press is
+// read from — so a reader who starts reading is handed the same link a patron or a Fellow
+// is handed.
+export const ISSUE_PATH = "/Top100AerospaceAviation2026";
+export const ISSUE_FIELD_PATH = "/Top100AerospaceAviation2026/field";
+export const NEWSSTAND_PATH = "/newsstand";
+
+export const ISSUE_OPTION = {
+  key: "issue",
+  label: "Start reading",
+  to: ISSUE_PATH,
+};
+
+export const ISSUE_FIELD_OPTION = {
+  key: "issue-field",
+  label: "Field reading",
+  to: ISSUE_FIELD_PATH,
+};
+
+export const NEWSSTAND_OPTION = {
+  key: "newsstand",
+  label: "Newsstand",
+  to: NEWSSTAND_PATH,
+};
+
 // The ballot: the one action the cycle is asking for, offered under the countdown so the
 // closing date and the way to vote are read in one line.
 export const VOTE_OPTION = {
