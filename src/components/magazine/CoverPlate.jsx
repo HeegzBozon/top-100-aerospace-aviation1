@@ -1,13 +1,13 @@
 import { MAGAZINE_PALETTE as P } from '@/components/magazine/magazineConfig';
 import CoverArt from '@/components/magazine/CoverArt';
-import { COVER_SPHERE, useLiveVolume } from '@/components/magazine/coverArt';
+import { COVER_ART, useLiveVolume } from '@/components/magazine/coverArt';
 
 // The cover of a volume.
 //
-// A cover is a photograph and the decisions made over it, not a title card. The real
-// photograph holds the plate; standing in it is the volume itself — its own hundred, held as
-// one sphere. The masthead takes the head, the year closes it at the foot, and nothing else
-// is printed: a cover that has to explain itself is not a cover.
+// A cover is a picture and the decisions made over it, not a title card. The current volume is
+// dressed in its own plate: its hundred standing in the sky as one sphere, the Earth's limb
+// beneath them, a launch climbing off the horizon. The masthead takes the head, the year closes
+// it at the foot, and nothing else is printed — a cover that has to explain itself is not a cover.
 //
 // Everything is measured in `cqw` — one per cent of this cover's own width — so the plate is
 // composed once and holds its proportions whether the book gives it 400 units or 620.
@@ -21,20 +21,23 @@ export default function CoverPlate({ image, issue, page }) {
   const credits = issue?.cover_credits || {};
   const year = (String(issue?.title || '').match(/\b(20\d{2})\b/) || [])[1] || '';
 
-  // The photograph's credit is the price of printing it: a page that sets its own credit is
-  // preferred, so a plate and the line it asks for always travel together.
-  const credit = page?.background_credit
-    ? `Cover photograph: ${page.background_credit}`
-    : [credits.subject, credits.photographer ? `Photograph ${credits.photographer}` : '']
-        .filter(Boolean)
-        .join(' · ');
+  // The volume being read now carries the house's own plate, so it is credited to the studio.
+  // An archived volume keeps the photograph it was printed with, and the credit that came with
+  // it — a page that sets its own credit is preferred, so a plate and its line travel together.
+  const credit = isLiveVolume
+    ? 'Artwork · TOP 100 Studio'
+    : page?.background_credit
+      ? `Cover photograph: ${page.background_credit}`
+      : [credits.subject, credits.photographer ? `Photograph ${credits.photographer}` : '']
+          .filter(Boolean)
+          .join(' · ');
 
   return (
     <div
       className="relative h-full w-full overflow-hidden"
       style={{ containerType: 'inline-size', background: P.navyVoid }}
     >
-      <CoverArt image={image} sphere={isLiveVolume ? COVER_SPHERE : null} variant="cover" />
+      <CoverArt image={isLiveVolume ? COVER_ART : image} variant="cover" />
 
       {/* The plate's own edge: a rose gold hairline inside a quieter second rule. */}
       <span

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import CoverArt from "@/components/magazine/CoverArt";
-import { COVER_SPHERE } from "@/components/magazine/coverArt";
+import { COVER_ART } from "@/components/magazine/coverArt";
 
 // The cover, as the plate the house hands a reader.
 //
@@ -30,8 +30,7 @@ export default function IssueCoverPlate({ facts, variant = "banner", className =
            standing in it. One component draws both, so the cover a reader is handed on the
            title screen is the cover they then open. */
         <CoverArt
-          image={facts.cover}
-          sphere={COVER_SPHERE}
+          image={COVER_ART}
           variant={variant === "standing" ? "standing" : "banner"}
         />
       ) : (

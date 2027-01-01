@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 
-// The volume's sphere: the hundred, held as one object, printed for the cover.
+// The cover of the current volume, drawn as one plate.
 //
-// It is artwork rather than a live composition — a single rendered ball of faces screens
-// onto the cover photograph far better than a hundred separate pictures ever could, and it
-// holds still in a thumbnail, a share card and a printed plate alike.
-export const COVER_SPHERE =
-  'https://media.base44.com/images/public/68996845be6727838fdb822e/c42201d7e7ffc7f51b9185aa8075255e_generated_image.png';
+// The volume's hundred stand in the sky as a single luminous sphere — a body made of its own
+// faces — with the Earth's limb below them and a launch climbing off the horizon. It is one
+// artwork rather than a photograph with something pasted onto it, so the cover holds together
+// in a thumbnail, a share card and a printed plate alike.
+export const COVER_ART =
+  'https://media.base44.com/images/public/68996845be6727838fdb822e/306284c66ee148fb1c0eb30d9b4f7354_generated_image.png';
 
 // Which issue the platform is reading at the moment. Held for the session: a volume changes
 // when a new one is bound, which never happens mid-reading.
@@ -23,7 +24,7 @@ function liveVolumeNumber() {
 }
 
 // A volume's cover is dressed in the faces of that volume. Only the volume being read now has
-// a face set that is true to it, so an archived cover keeps the plate it was printed with.
+// a plate that is true to it, so an archived cover keeps the photograph it was printed with.
 export function useLiveVolume() {
   const [live, setLive] = useState(undefined);
 

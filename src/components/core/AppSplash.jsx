@@ -5,7 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { hourPhase, isReturningVisitor, markVisit, pickHint } from "./appOpening";
 import AdminQuickActions from "@/components/start/AdminQuickActions";
 import CoverArt from "@/components/magazine/CoverArt";
-import { COVER_SPHERE } from "@/components/magazine/coverArt";
+import { COVER_ART } from "@/components/magazine/coverArt";
 import useCurrentIssue, { issueFacts } from "@/components/start/useCurrentIssue";
 import { ISSUE_OPTION } from "@/components/start/startMenuConfig";
 import { PRIMARY_CTA_CLASS, PRIMARY_CTA_STYLE } from "@/components/start/issueActions";
@@ -87,7 +87,7 @@ export default function AppSplash() {
     >
       {/* The cover itself, full bleed: the card IS the issue being handed over. */}
       {facts.cover ? (
-        <CoverArt image={facts.cover} sphere={COVER_SPHERE} variant="splash" className="as-veil" />
+        <CoverArt image={COVER_ART} variant="splash" className="as-veil" />
       ) : null}
 
       {/* The house's navy over it, deep at the head and the foot and thinnest across the
