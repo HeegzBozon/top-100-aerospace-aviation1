@@ -285,21 +285,19 @@ function CoverPage({ page, editKey = null }) {
 
 // ── The case for the record ──────────────────────────────────────────────────
 // What the record can say about the work, in the nomination's own words where it
-// holds them. The verification line closes the page the way a stamp closes a
-// document: stated, quiet, and never the subject of the page.
+// holds them. One voice, one heading, and no second label under it.
 function CasePage({ page }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 13 }}>
       {page.quote && (
         <blockquote style={{ margin: 0, borderLeft: `2px solid rgba(184,115,51,0.5)`, paddingLeft: 11 }}>
-          <Kicker>{page.quote.label}</Kicker>
           <p
             style={{
               fontFamily: 'var(--font-heading)',
               fontSize: 11.5,
               lineHeight: 1.55,
               color: NAVY,
-              margin: '6px 0 0',
+              margin: 0,
             }}
           >
             “{page.quote.text}”
@@ -316,22 +314,6 @@ function CasePage({ page }) {
           <FactRows facts={page.facts} />
         </div>
       )}
-
-      <p
-        style={{
-          fontFamily: 'var(--font-body)',
-          fontSize: 7.5,
-          fontWeight: 600,
-          letterSpacing: '0.18em',
-          textTransform: 'uppercase',
-          color: 'rgba(30,58,90,0.45)',
-          margin: 'auto 0 0',
-          borderTop: `1px solid rgba(184,115,51,0.24)`,
-          paddingTop: 8,
-        }}
-      >
-        {page.note}
-      </p>
     </div>
   );
 }

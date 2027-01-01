@@ -50,20 +50,6 @@ const clip = (v, max) => {
   return `${text.slice(0, max).replace(/\s+\S*$/, '').trimEnd()}…`;
 };
 
-const VERIFICATION = {
-  unverified: 'Unverified',
-  self_verified: 'Self verified',
-  partially_verified: 'Partially verified',
-  fully_verified: 'Fully verified',
-};
-
-const TIERS = ['Bronze', 'Silver', 'Gold', 'Platinum'];
-
-const tierOf = (nominee) => {
-  const rank = nominee?.aura_rank_name || '';
-  return TIERS.find((name) => rank.toLowerCase().includes(name.toLowerCase())) || 'Unbanded';
-};
-
 // ── The cover: who this is ────────────────────────────────────────────────────
 function coverPage({ user, nominee, settings, accent }) {
   const name = clean(user?.full_name) || clean(nominee?.name);
@@ -110,8 +96,9 @@ function coverPage({ user, nominee, settings, accent }) {
 // The page facing the cover answers the reader's first question — who is this, and
 // why are they here — out of the material the institution actually holds: the words
 // the nomination was made in, and the work the record carries. It is never a panel
-// of admin state. Verification is still stated, once, at the foot of the page: it
-// keeps its position and is never obscured, but it is no longer the subject.
+// of admin state: no verification checklist, no band, no claim state. Verification
+// keeps its place on the profile itself, stated once and never obscured; here the
+// page is only ever about the work.
 function casePage({ nominee, user }) {
   if (!nominee) return null;
 
@@ -155,24 +142,21 @@ function casePage({ nominee, user }) {
   ].filter((f) => f.value);
 
   // Position two is locked, so the page always stands: a record that can say nothing
-  // else still states where it stands.
+  // else still states what it can.
   const hasCase = !!(reason || text.length || facts.length);
-
-  const band = tierOf(nominee);
-  const status = VERIFICATION[nominee.verified_status || 'unverified'] || VERIFICATION.unverified;
 
   return {
     key: 'verification',
     kind: 'case',
-    label: 'The nomination',
-    title: reason ? `Why ${first} was named` : hasCase ? `What ${first} does` : 'The record',
-    standfirst: reason ? 'In the words of the nomination' : 'From the record on file',
-    quote: reason
-      ? { label: 'From the nomination on file', text: clip(reason, 190) }
-      : null,
+    label: reason ? 'Nomination' : 'The record',
+    title: reason
+      ? `Why ${first} was named`
+      : hasCase
+        ? `What ${first} does`
+        : `Why ${first} is here`,
+    quote: reason ? { text: clip(reason, 190) } : null,
     lines: text.slice(0, 2).map((line) => clip(line, 320)),
     facts,
-    note: band === 'Unbanded' ? status : `${status} · ${band} band`,
   };
 }
 
