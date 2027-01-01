@@ -1,13 +1,13 @@
 import { MAGAZINE_PALETTE as P } from '@/components/magazine/magazineConfig';
-import PortraitGlobe from '@/components/magazine/PortraitGlobe';
+import CoverArt from '@/components/magazine/CoverArt';
+import { COVER_SPHERE, useLiveVolume } from '@/components/magazine/coverArt';
 
 // The cover of a volume.
 //
 // A cover is a photograph and the decisions made over it, not a title card. The real
-// photograph holds the plate; over it stands the volume itself — its own hundred faces laid
-// on a sphere, so the cover is a portrait of the field rather than of a rocket. The masthead
-// takes the head, the issue's own features are sold under the globe, and the year closes it
-// at the foot.
+// photograph holds the plate; standing in it is the volume itself — its own hundred, held as
+// one sphere. The masthead takes the head, the year closes it at the foot, and nothing else
+// is printed: a cover that has to explain itself is not a cover.
 //
 // Everything is measured in `cqw` — one per cent of this cover's own width — so the plate is
 // composed once and holds its proportions whether the book gives it 400 units or 620.
@@ -15,38 +15,9 @@ import PortraitGlobe from '@/components/magazine/PortraitGlobe';
 const SERIF = 'var(--font-heading)';
 const SANS = 'var(--font-body)';
 
-// The lines a cover sells the issue by. They are the issue's own features, in the order the
-// book runs them, so a cover line can never promise something the issue does not hold.
-const HOUSE_LINES = new Set([
-  'contents',
-  "editor's letter",
-  'editor’s letter',
-  'overall',
-  'women',
-  'men',
-  'find your way in',
-  'photography',
-  'the 2026 year',
-]);
-
-function coverLines(articles = [], limit = 2) {
-  const seen = new Set();
-  const lines = [];
-  for (const article of articles) {
-    const title = String(article?.title || '').trim();
-    if (!title || title.length > 46) continue;
-    if (article?.status && article.status !== 'published') continue;
-    const key = title.toLowerCase();
-    if (HOUSE_LINES.has(key) || seen.has(key)) continue;
-    seen.add(key);
-    lines.push(title);
-    if (lines.length === limit) break;
-  }
-  return lines;
-}
-
-export default function CoverPlate({ image, issue, page, articles = [] }) {
-  const lines = coverLines(articles);
+export default function CoverPlate({ image, issue, page }) {
+  const live = useLiveVolume();
+  const isLiveVolume = live != null && Number(issue?.issue_number) === Number(live);
   const credits = issue?.cover_credits || {};
   const year = (String(issue?.title || '').match(/\b(20\d{2})\b/) || [])[1] || '';
 
@@ -63,62 +34,7 @@ export default function CoverPlate({ image, issue, page, articles = [] }) {
       className="relative h-full w-full overflow-hidden"
       style={{ containerType: 'inline-size', background: P.navyVoid }}
     >
-      <img
-        src={image}
-        alt=""
-        className="absolute inset-0 h-full w-full object-cover"
-        style={{
-          objectPosition: '50% 42%',
-          filter: 'brightness(0.62) saturate(0.8) contrast(1.08)',
-        }}
-      />
-
-      {/* The plate's light: the photograph falls away from the globe, so the ball sits in
-          the frame rather than on a picture. */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(58% 42% at 50% 46%, rgba(7,15,31,0.06) 0%, rgba(7,15,31,0.52) 58%, rgba(7,15,31,0.90) 100%)',
-        }}
-      />
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(7,15,31,0.92) 0%, rgba(7,15,31,0.42) 16%, rgba(7,15,31,0) 30%)',
-        }}
-      />
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'linear-gradient(0deg, rgba(7,15,31,0.96) 0%, rgba(7,15,31,0.72) 18%, rgba(7,15,31,0) 42%)',
-        }}
-      />
-
-      {/* The volume, held as a globe. */}
-      <div
-        className="absolute"
-        style={{
-          left: '50%',
-          top: '33.5cqw',
-          width: '58cqw',
-          height: '58cqw',
-          transform: 'translateX(-50%)',
-        }}
-      >
-        <div
-          className="absolute inset-0"
-          style={{
-            borderRadius: '9999px',
-            background:
-              'radial-gradient(circle at 50% 50%, rgba(184,115,51,0.30) 0%, rgba(184,115,51,0) 68%)',
-            transform: 'scale(1.18)',
-          }}
-        />
-        <PortraitGlobe issueNumber={issue?.issue_number} />
-      </div>
+      <CoverArt image={image} sphere={isLiveVolume ? COVER_SPHERE : null} variant="cover" />
 
       {/* The plate's own edge: a rose gold hairline inside a quieter second rule. */}
       <span
@@ -131,18 +47,15 @@ export default function CoverPlate({ image, issue, page, articles = [] }) {
       />
 
       {/* The masthead. */}
-      <div
-        className="absolute inset-x-0 top-0 text-center"
-        style={{ padding: '6.5cqw 7.5cqw 0' }}
-      >
+      <div className="absolute inset-x-0 top-0 text-center" style={{ padding: '6.5cqw 7.5cqw 0' }}>
         <p
           style={{
             fontFamily: SERIF,
-            fontSize: '13cqw',
-            lineHeight: 0.82,
-            letterSpacing: '-0.02em',
+            fontSize: '11.5cqw',
+            lineHeight: 0.84,
+            letterSpacing: '-0.015em',
             color: P.cream,
-            textShadow: '0 0.5cqw 5cqw rgba(7,15,31,0.65)',
+            textShadow: '0 0.5cqw 5cqw rgba(7,15,31,0.75)',
           }}
         >
           TOP 100
@@ -162,53 +75,17 @@ export default function CoverPlate({ image, issue, page, articles = [] }) {
         </p>
         <span
           className="mx-auto block"
-          style={{ width: '8cqw', height: '0.25cqw', marginTop: '2.6cqw', background: `${P.gold}99` }}
+          style={{
+            width: '8cqw',
+            height: '0.25cqw',
+            marginTop: '2.6cqw',
+            background: `${P.gold}99`,
+          }}
         />
-        {(issue?.cover_kicker || '').trim() && (
-          <p
-            style={{
-              marginTop: '2.2cqw',
-              fontFamily: SANS,
-              fontSize: '1.65cqw',
-              fontWeight: 700,
-              letterSpacing: '0.3em',
-              textTransform: 'uppercase',
-              color: 'rgba(250,248,245,0.72)',
-            }}
-          >
-            {issue.cover_kicker}
-          </p>
-        )}
       </div>
 
-      {/* The issue's own features, sold under the globe. */}
-      {lines.length > 0 && (
-        <div
-          className="absolute text-center"
-          style={{ left: '7.5cqw', right: '7.5cqw', top: '95.5cqw' }}
-        >
-          {lines.map((line) => (
-            <p
-              key={line}
-              style={{
-                fontFamily: SERIF,
-                fontSize: '3.5cqw',
-                lineHeight: 1.25,
-                color: P.cream,
-                textShadow: '0 0.3cqw 3cqw rgba(7,15,31,0.85)',
-              }}
-            >
-              {line}
-            </p>
-          ))}
-        </div>
-      )}
-
       {/* The foot: what the volume is, and who made the cover. */}
-      <div
-        className="absolute inset-x-0 bottom-0 text-center"
-        style={{ padding: '0 7.5cqw 6cqw' }}
-      >
+      <div className="absolute inset-x-0 bottom-0 text-center" style={{ padding: '0 7.5cqw 6cqw' }}>
         <span
           className="block"
           style={{
@@ -223,29 +100,17 @@ export default function CoverPlate({ image, issue, page, articles = [] }) {
             fontSize: '3.7cqw',
             lineHeight: 1.2,
             color: P.cream,
+            textShadow: '0 0.3cqw 3cqw rgba(7,15,31,0.8)',
           }}
         >
           {year ? `The ${year} Edition` : issue?.title || ''}
         </p>
-        {issue?.subtitle && (
-          <p
-            style={{
-              marginTop: '1.2cqw',
-              fontFamily: SANS,
-              fontSize: '1.8cqw',
-              letterSpacing: '0.08em',
-              color: 'rgba(250,248,245,0.62)',
-            }}
-          >
-            {issue.subtitle}
-          </p>
-        )}
         {credit && (
           <p
             style={{
-              marginTop: '2.2cqw',
+              marginTop: '1.8cqw',
               fontFamily: SANS,
-              fontSize: '1.4cqw',
+              fontSize: '1.35cqw',
               fontWeight: 700,
               letterSpacing: '0.22em',
               textTransform: 'uppercase',

@@ -1,4 +1,6 @@
 import { cn } from "@/lib/utils";
+import CoverArt from "@/components/magazine/CoverArt";
+import { COVER_SPHERE } from "@/components/magazine/coverArt";
 
 // The cover, as the plate the house hands a reader.
 //
@@ -24,12 +26,13 @@ export default function IssueCoverPlate({ facts, variant = "banner", className =
       }}
     >
       {facts.cover ? (
-        <img
-          src={facts.cover}
-          alt={facts.title}
-          loading="eager"
-          decoding="async"
-          className="h-full w-full object-cover"
+        /* The same composed plate the book prints: the photograph, and the volume's hundred
+           standing in it. One component draws both, so the cover a reader is handed on the
+           title screen is the cover they then open. */
+        <CoverArt
+          image={facts.cover}
+          sphere={COVER_SPHERE}
+          variant={variant === "standing" ? "standing" : "banner"}
         />
       ) : (
         /* A cover that has not answered yet is still a cover: the house's own plate, set

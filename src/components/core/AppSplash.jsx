@@ -4,6 +4,8 @@ import moment from "moment";
 import { base44 } from "@/api/base44Client";
 import { hourPhase, isReturningVisitor, markVisit, pickHint } from "./appOpening";
 import AdminQuickActions from "@/components/start/AdminQuickActions";
+import CoverArt from "@/components/magazine/CoverArt";
+import { COVER_SPHERE } from "@/components/magazine/coverArt";
 import useCurrentIssue, { issueFacts } from "@/components/start/useCurrentIssue";
 import { ISSUE_OPTION } from "@/components/start/startMenuConfig";
 import { PRIMARY_CTA_CLASS, PRIMARY_CTA_STYLE } from "@/components/start/issueActions";
@@ -85,12 +87,7 @@ export default function AppSplash() {
     >
       {/* The cover itself, full bleed: the card IS the issue being handed over. */}
       {facts.cover ? (
-        <img
-          src={facts.cover}
-          alt=""
-          aria-hidden="true"
-          className="as-veil absolute inset-0 h-full w-full object-cover"
-        />
+        <CoverArt image={facts.cover} sphere={COVER_SPHERE} variant="splash" className="as-veil" />
       ) : null}
 
       {/* The house's navy over it, deep at the head and the foot and thinnest across the
@@ -99,12 +96,12 @@ export default function AppSplash() {
         className="as-veil pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(178deg, rgb(var(--editorial-navy-rgb) / 0.94) 0%, rgb(var(--editorial-navy-rgb) / 0.55) 44%, rgb(var(--editorial-navy-rgb) / 0.96) 100%)",
+            "linear-gradient(178deg, rgb(var(--editorial-navy-rgb) / 0.88) 0%, rgb(var(--editorial-navy-rgb) / 0.24) 46%, rgb(var(--editorial-navy-rgb) / 0.94) 100%)",
         }}
       />
       <div
         className="pointer-events-none absolute inset-0"
-        style={{ boxShadow: "inset 0 0 130px rgb(var(--editorial-navy-rgb) / 0.92)" }}
+        style={{ boxShadow: "inset 0 0 130px rgb(var(--editorial-navy-rgb) / 0.70)" }}
       />
 
       {/* Any tap enters */}
