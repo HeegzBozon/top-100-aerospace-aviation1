@@ -17,7 +17,7 @@ const SANS = 'var(--font-body)';
 
 export default function CoverPlate({ image, issue, page }) {
   const live = useLiveVolume();
-  const portraits = useVolumePortraits();
+  const { portraits, failed: readingFailed } = useVolumePortraits();
   const isLiveVolume = live != null && Number(issue?.issue_number) === Number(live);
   const credits = issue?.cover_credits || {};
   const year = (String(issue?.title || '').match(/\b(20\d{2})\b/) || [])[1] || '';
@@ -41,7 +41,7 @@ export default function CoverPlate({ image, issue, page }) {
       {/* The current volume is dressed in its own hundred. Until the reading answers, the
           composed plate stands in — so the cover is never a sky with a hole in it. */}
       <CoverArt
-        image={isLiveVolume ? (portraits.length ? COVER_SKY : COVER_ART) : image}
+        image={isLiveVolume ? (readingFailed ? COVER_ART : COVER_SKY) : image}
         portraits={isLiveVolume ? portraits : null}
         variant="cover"
       />

@@ -54,11 +54,15 @@ export function useLiveVolume() {
 // platform publishes. The hook behind it caches the reading for the session, so the cover, the
 // title screen and the opening card together take it once.
 export function useVolumePortraits() {
-  const { editions } = useIssueStandings();
+  const { editions, loading, error } = useIssueStandings();
   const rows = editions?.overall?.length ? editions.overall : editions?.women || [];
-
-  return useMemo(
+  const portraits = useMemo(
     () => rows.map((row) => row.avatar_url).filter(Boolean).slice(0, 100),
     [rows]
   );
+
+  // While the reading is being taken the sky is printed on its own and the body arrives into
+  // it; only a reading that actually failed falls back to the composed plate, so the cover
+  // never swaps one picture for another under the reader.
+  return { portraits, failed: !loading && !!error };
 }

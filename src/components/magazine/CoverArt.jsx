@@ -12,10 +12,12 @@ import PortraitSphere from '@/components/magazine/PortraitSphere';
 // head of the plate and the year hold at its foot, whatever the sky behind them is doing.
 
 const FRAMING = {
-  cover: { position: '50% 50%', sphere: 'min(80cqw, 74cqh)', sphereY: '44%', scrims: true },
-  standing: { position: '50% 48%', sphere: 'min(78cqw, 72cqh)', sphereY: '44%', scrims: true },
-  banner: { position: '50% 40%', sphere: 'min(72cqw, 86cqh)', sphereY: '46%', scrims: true },
-  splash: { position: '50% 45%', sphere: 'min(86cqw, 62cqh)', sphereY: '46%', scrims: false },
+  cover: { position: '50% 50%', sphere: 'min(80cqw, 74cqh)', x: '50%', y: '44%', scrims: true },
+  standing: { position: '50% 48%', sphere: 'min(78cqw, 72cqh)', x: '50%', y: '44%', scrims: true },
+  banner: { position: '50% 40%', sphere: 'min(72cqw, 86cqh)', x: '50%', y: '46%', scrims: true },
+  // The opening card prints its type down the left of the plate, so the body is held smaller
+  // and a wash is laid from that edge — the faces stay legible without the words fighting them.
+  splash: { position: '50% 45%', sphere: 'min(72cqw, 58cqh)', x: '50%', y: '44%', scrims: false, wash: true },
 };
 
 export default function CoverArt({ image, portraits, variant = 'cover', className = '' }) {
@@ -40,10 +42,20 @@ export default function CoverArt({ image, portraits, variant = 'cover', classNam
         <PortraitSphere
           portraits={portraits}
           style={{
-            left: '50%',
-            top: frame.sphereY,
+            left: frame.x,
+            top: frame.y,
             width: frame.sphere,
             transform: 'translate(-50%, -50%)',
+          }}
+        />
+      ) : null}
+
+      {frame.wash ? (
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(7,15,31,0.92) 0%, rgba(7,15,31,0.60) 34%, rgba(7,15,31,0.12) 62%, rgba(7,15,31,0) 84%)',
           }}
         />
       ) : null}

@@ -27,7 +27,7 @@ export default function AppSplash() {
   const [hint] = useState(() => pickHint());
   const { issue } = useCurrentIssue();
   const facts = issueFacts(issue);
-  const portraits = useVolumePortraits();
+  const { portraits, failed } = useVolumePortraits();
   // Read before the visit is marked, so a first visit is never greeted as a return.
   const [who, setWho] = useState(() => ({ back: false, first: "" }));
   const [leaving, setLeaving] = useState(false);
@@ -89,7 +89,7 @@ export default function AppSplash() {
       {/* The cover itself, full bleed: the card IS the issue being handed over. */}
       {facts.cover ? (
         <CoverArt
-          image={portraits.length ? COVER_SKY : COVER_ART}
+          image={failed ? COVER_ART : COVER_SKY}
           portraits={portraits}
           variant="splash"
           className="as-veil"

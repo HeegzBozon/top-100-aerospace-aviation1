@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 // The volume's hundred, standing in the sky as one body.
@@ -79,7 +79,9 @@ function paint(canvas, images) {
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.clip();
 
-  const base = R * 0.25;
+  // A face is sized to the number of them: a volume with fewer portraits prints larger ones, so
+  // the body is always closed rather than left with sky showing through it.
+  const base = R * Math.sqrt(Math.PI / images.length) * 1.38;
 
   tiles.forEach((tile) => {
     const side = base * (0.42 + 0.58 * tile.z);
@@ -135,6 +137,8 @@ function paint(canvas, images) {
 
 export default function PortraitSphere({ portraits, className = '', style }) {
   const canvasRef = useRef(null);
+  // The body arrives into the sky rather than being switched on with it.
+  const [ready, setReady] = useState(false);
   const urls = useMemo(
     () => (Array.isArray(portraits) ? portraits.filter(Boolean).slice(0, 100) : []),
     [portraits]
@@ -153,6 +157,7 @@ export default function PortraitSphere({ portraits, className = '', style }) {
       // plate is left to the sky rather than printed with a broken body.
       if (images.length < MIN_FACES) return;
       paint(canvasRef.current, images);
+      setReady(true);
     });
 
     return () => {
@@ -168,7 +173,11 @@ export default function PortraitSphere({ portraits, className = '', style }) {
       height={RENDER}
       aria-hidden="true"
       className={cn('pointer-events-none absolute aspect-square', className)}
-      style={style}
+      style={{
+        ...style,
+        opacity: ready ? 1 : 0,
+        transition: 'opacity 700ms ease',
+      }}
     />
   );
 }
