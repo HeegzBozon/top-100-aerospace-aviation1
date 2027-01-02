@@ -5,7 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { hourPhase, isReturningVisitor, markVisit, pickHint } from "./appOpening";
 import AdminQuickActions from "@/components/start/AdminQuickActions";
 import CoverArt from "@/components/magazine/CoverArt";
-import { COVER_ART } from "@/components/magazine/coverArt";
+import { COVER_ART, COVER_SKY, useVolumePortraits } from "@/components/magazine/coverArt";
 import useCurrentIssue, { issueFacts } from "@/components/start/useCurrentIssue";
 import { ISSUE_OPTION } from "@/components/start/startMenuConfig";
 import { PRIMARY_CTA_CLASS, PRIMARY_CTA_STYLE } from "@/components/start/issueActions";
@@ -27,6 +27,7 @@ export default function AppSplash() {
   const [hint] = useState(() => pickHint());
   const { issue } = useCurrentIssue();
   const facts = issueFacts(issue);
+  const portraits = useVolumePortraits();
   // Read before the visit is marked, so a first visit is never greeted as a return.
   const [who, setWho] = useState(() => ({ back: false, first: "" }));
   const [leaving, setLeaving] = useState(false);
@@ -87,7 +88,12 @@ export default function AppSplash() {
     >
       {/* The cover itself, full bleed: the card IS the issue being handed over. */}
       {facts.cover ? (
-        <CoverArt image={COVER_ART} variant="splash" className="as-veil" />
+        <CoverArt
+          image={portraits.length ? COVER_SKY : COVER_ART}
+          portraits={portraits}
+          variant="splash"
+          className="as-veil"
+        />
       ) : null}
 
       {/* The house's navy over it, deep at the head and the foot and thinnest across the
@@ -96,7 +102,7 @@ export default function AppSplash() {
         className="as-veil pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(178deg, rgb(var(--editorial-navy-rgb) / 0.88) 0%, rgb(var(--editorial-navy-rgb) / 0.24) 46%, rgb(var(--editorial-navy-rgb) / 0.94) 100%)",
+            "linear-gradient(178deg, rgb(var(--editorial-navy-rgb) / 0.86) 0%, rgb(var(--editorial-navy-rgb) / 0.14) 46%, rgb(var(--editorial-navy-rgb) / 0.94) 100%)",
         }}
       />
       <div

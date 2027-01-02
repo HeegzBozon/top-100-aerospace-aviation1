@@ -1,6 +1,6 @@
 import { MAGAZINE_PALETTE as P } from '@/components/magazine/magazineConfig';
 import CoverArt from '@/components/magazine/CoverArt';
-import { COVER_ART, useLiveVolume } from '@/components/magazine/coverArt';
+import { COVER_ART, COVER_SKY, useLiveVolume, useVolumePortraits } from '@/components/magazine/coverArt';
 
 // The cover of a volume.
 //
@@ -17,6 +17,7 @@ const SANS = 'var(--font-body)';
 
 export default function CoverPlate({ image, issue, page }) {
   const live = useLiveVolume();
+  const portraits = useVolumePortraits();
   const isLiveVolume = live != null && Number(issue?.issue_number) === Number(live);
   const credits = issue?.cover_credits || {};
   const year = (String(issue?.title || '').match(/\b(20\d{2})\b/) || [])[1] || '';
@@ -37,7 +38,13 @@ export default function CoverPlate({ image, issue, page }) {
       className="relative h-full w-full overflow-hidden"
       style={{ containerType: 'inline-size', background: P.navyVoid }}
     >
-      <CoverArt image={isLiveVolume ? COVER_ART : image} variant="cover" />
+      {/* The current volume is dressed in its own hundred. Until the reading answers, the
+          composed plate stands in — so the cover is never a sky with a hole in it. */}
+      <CoverArt
+        image={isLiveVolume ? (portraits.length ? COVER_SKY : COVER_ART) : image}
+        portraits={isLiveVolume ? portraits : null}
+        variant="cover"
+      />
 
       {/* The plate's own edge: a rose gold hairline inside a quieter second rule. */}
       <span

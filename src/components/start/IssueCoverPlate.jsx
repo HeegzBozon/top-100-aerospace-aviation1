@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import CoverArt from "@/components/magazine/CoverArt";
-import { COVER_ART } from "@/components/magazine/coverArt";
+import { COVER_ART, COVER_SKY, useVolumePortraits } from "@/components/magazine/coverArt";
 
 // The cover, as the plate the house hands a reader.
 //
@@ -13,6 +13,7 @@ import { COVER_ART } from "@/components/magazine/coverArt";
 // across it would fight the cover it is supposed to hand over. The issue's own line is set
 // beside the plate, by whichever surface is holding it.
 export default function IssueCoverPlate({ facts, variant = "banner", className = "" }) {
+  const portraits = useVolumePortraits();
   const shape = variant === "standing" ? "aspect-[3/4] w-full" : "aspect-[16/9] w-full";
 
   return (
@@ -30,7 +31,8 @@ export default function IssueCoverPlate({ facts, variant = "banner", className =
            standing in it. One component draws both, so the cover a reader is handed on the
            title screen is the cover they then open. */
         <CoverArt
-          image={COVER_ART}
+          image={portraits.length ? COVER_SKY : COVER_ART}
+          portraits={portraits}
           variant={variant === "standing" ? "standing" : "banner"}
         />
       ) : (

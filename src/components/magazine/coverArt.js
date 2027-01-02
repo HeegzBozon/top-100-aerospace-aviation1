@@ -1,12 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import useIssueStandings from '@/components/issue44/useIssueStandings';
 
 // The cover of the current volume, drawn as one plate.
 //
-// The volume's hundred stand in the sky as a single luminous sphere — a body made of its own
-// faces — with the Earth's limb below them and a launch climbing off the horizon. It is one
-// artwork rather than a photograph with something pasted onto it, so the cover holds together
-// in a thumbnail, a share card and a printed plate alike.
+// The volume's hundred stand in the sky as a single body made of its own faces — the published
+// reading's own portraits, not a decorative globe — with the Earth's limb below them and a
+// launch climbing off the horizon. The sky is the house's plate; the body is drawn from the
+// hundred over it, so the cover belongs to the volume it is printed for.
+
+// The sky: a night field over the limb, a nebular haze, the city lights of the night side and a
+// launch on the horizon. Deliberately open at the centre, where the body is set.
+export const COVER_SKY =
+  'https://media.base44.com/images/public/68996845be6727838fdb822e/cfd16daf7e8ce55e69985103ca775491_generated_image.png';
+
+// The whole plate, for surfaces that cannot wait on a hundred portraits (a share card, a
+// thumbnail): the sky and the body composed in one file.
 export const COVER_ART =
   'https://media.base44.com/images/public/68996845be6727838fdb822e/306284c66ee148fb1c0eb30d9b4f7354_generated_image.png';
 
@@ -39,4 +48,17 @@ export function useLiveVolume() {
   }, []);
 
   return live;
+}
+
+// The hundred's portraits, in the order the ledger holds them, read from the one reading the
+// platform publishes. The hook behind it caches the reading for the session, so the cover, the
+// title screen and the opening card together take it once.
+export function useVolumePortraits() {
+  const { editions } = useIssueStandings();
+  const rows = editions?.overall?.length ? editions.overall : editions?.women || [];
+
+  return useMemo(
+    () => rows.map((row) => row.avatar_url).filter(Boolean).slice(0, 100),
+    [rows]
+  );
 }
